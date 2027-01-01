@@ -1,8 +1,8 @@
-# 아이디어팩토리 믹싱 스튜디오 (IdeaFactory Mixing Studio) — Free Open-Source Edition v1.0.0
+# 아이디어팩토리 믹싱 스튜디오 (IdeaFactory Mixing Studio) — Android Free Edition v1.0.0
 
-행사 MC, 레크리에이션 진행자, 파티 호스트, DJ를 위해 **아이디어팩토리(IDEA FACTORY)**가 무료로 배포하는 **PC(Windows Portable EXE) + 안드로이드(Standalone APK)** 올인원 DJ 믹싱 스튜디오입니다.
+행사 MC, 레크리에이션 진행자, 파티 호스트, DJ를 위해 **아이디어팩토리(IDEA FACTORY)**가 무료로 배포하는 **안드로이드 단독 실행(Standalone APK)** 올인원 DJ 믹싱 & 행사 진행 앱입니다.
 
-> **English Summary**: IdeaFactory Mixing Studio is a free, open-source dual-deck DJ mixing and live event MC workstation for Windows (Electron portable app) and Android (standalone native WebView + local HTTP/WebSocket studio server). It features real-time 3-band RGB waveforms, 4-channel Master + Headphone PFL monitoring, Web MIDI controller support (Hercules Universal DJ), 100% copyright-free procedural WebAudio sound effects, custom user MP3 pads, and built-in event MC modes.
+> **English Summary**: IdeaFactory Mixing Studio is a free, open-source Android standalone dual-deck DJ mixing and live event MC workstation (native Kotlin WebView + embedded local HTTP/WebSocket studio server). It works 100% offline with local MP3/WAV/M4A files on your phone, featuring real-time 3-band RGB waveforms, BPM/SYNC, EQ auto-sweep, 100% copyright-free procedural WebAudio sound effects, custom user MP3 pads, and built-in event MC modes.
 
 ---
 
@@ -10,60 +10,37 @@
 
 | 영역 | 주요 기능 |
 |---|---|
-| **듀얼 덱 믹싱** | Deck A / B 실시간 3-Band RGB 파형, 오토 BPM/키 감지, SYNC 온/오프, Hot Cue 1-8, Auto Loop, 피치/키락, 부드러운 자동 넘김(Auto-Next) |
-| **4채널 모니터링 & 이펙터** | 마스터 스피커 + 헤드폰 PFL(프리리슨) 분리 출력 / Hercules 4CH 원클릭 전환, 에코·리버브·플랜저·게이트·빌드업·롤·브레이크·에코종료, 실시간 EQ 자동 내림(Auto-Sweep) |
-| **저작권 프리 내장 효과음 + 커스텀 패드** | 외부 저작권 음원 없이 100% 순수 WebAudio 합성으로 즉시 재생되는 3개 뱅크(`기본`, `시상·건배`, `예능·개그`) + 사용자가 직접 MP3/WAV를 등록하는 `내 효과음` 8패드 |
-| **퀵송 1-8 & 건배사 바로재생** | 메인 퀵송 1-8 (`Alt+1~8`, `F2~F9`) 및 전용 `건배사 · 파티 바로재생` 팝업 (`G` 또는 `` ` `` 키 -> `1~8` 즉시 재생) |
-| **행사 MC 올인원 도구** | 지정 폴더 전용 **노래맞추기 퀴즈**(MC 정답 미리보기 + TV 스포일러 차단), **조그 룰렛**, **팀 점수판·시한폭탄**, **큐시트**, **댄스배틀**, **대기화면 LIVE VJ + QR 관객 신청곡** |
-| **PC + 안드로이드 통합** | Windows 포터블 `data/` 모드(USB 복사 시 설정·폴더 자동 복원), 스마트폰 독립 실행 Android APK(스튜디오 모드 & 큰버튼 모드) 및 PC 원격 제어 지원 |
-| **하드웨어 MIDI 컨트롤러** | Hercules Universal DJ Web MIDI / USB 브리지 자동 인식, SHIFT 단축키 가이드, 가상 콘솔 LED 미러 HUD |
+| **안드로이드 단독 오프라인 실행** | 별도 PC나 인터넷 연결 없이 스마트폰의 `Music` / `Download` 폴더 음악을 자동 스캔해 즉시 2덱 믹싱 (`스튜디오` 모드 & `큰버튼` 가로/세로 모드 지원) |
+| **듀얼 덱 프로 믹싱** | Deck A / B 실시간 3-Band RGB 파형, 오토 BPM/키 감지, SYNC 온/오프, Hot Cue 1-8, Auto Loop, 피치/키락, 부드러운 자동 넘김(Auto-Next) |
+| **모바일 이펙터 & 자동 EQ 내림** | 큰 손가락용 FX/EQ 팝업(에코·리버브·플랜저·게이트·빌드업·롤·브레이크·에코종료), 원터치 `전체 EQ 자동내림` / `로우 자동내림` / `부드럽게 원위치` |
+| **저작권 프리 내장 효과음 + 커스텀 패드** | 외부 저작권 음원 없이 100% 순수 WebAudio 합성으로 즉시 재생되는 18종 효과음(`에어혼·박수갈채·함성·두구두구·팡파레·건배 짠·짜잔·딩동댕·땡·두둥 충격·호루라기` 등) + 사용자가 직접 MP3를 등록하는 `내 효과음` 8패드 |
+| **건배사 & 퀵송 분리 슬롯** | 전용 `건배사 · 파티 바로재생` 팝업(1~8 슬롯) 및 상황별 `퀵송` 1~8 독립 슬롯, 앱 내에서 언제든 자유롭게 교체 가능 |
+| **행사 MC 올인원 도구** | 지정 폴더 전용 **노래맞추기 퀴즈**(MC 정답 미리보기 + 스포일러 차단), **조그 룰렛**, **팀 점수판·시한폭탄**, **큐시트**, **댄스배틀**, **대기화면 LIVE VJ + QR 관객 신청곡** |
+| **유튜브 앱 빠른 연동** | 공식 유튜브 / 유튜브 뮤직 앱 원터치 열기 및 삼성 멀티윈도우 분할 화면 지원 |
 
 ---
 
 ## 스크린샷 (Screenshots)
-
-### PC 스튜디오 (Windows Desktop)
-![PC Studio](docs/screenshots/pc-studio.png)
 
 ### 안드로이드 스튜디오 (Android Standalone App)
 ![Android Studio](docs/screenshots/android-studio.png)
 
 ---
 
-## 빠른 시작 (Quick Start)
+## 빠른 설치 및 시작 (Quick Start — Android)
 
-### 1. PC 포터블 실행 (Release 다운로드)
-1. GitHub Releases에서 `IdeaFactory-Mixing-Studio-win32-x64.zip` 압축을 해제합니다.
-2. `IdeaFactory Mixing Studio.exe`를 실행합니다.
-3. 본인 소유의 음악 파일(MP3/WAV/M4A 등)을 `data/music/` 폴더에 넣거나 앱 우측 상단 `[설정] -> 음악 폴더 추가`에서 지정하면 자동으로 스캔됩니다.
-4. `IdeaFactory Mixing Studio-win32-x64` 폴더째로 다른 PC나 USB로 복사해도 `data/config/` 설정이 그대로 유지됩니다.
-
-### 2. 안드로이드 단독 앱 설치 (Android APK)
-1. GitHub Releases에서 `IdeaFactory-Mixing-Studio-v1.0.0.apk`를 스마트폰에 설치합니다.
-2. 저장소 권한을 허용하면 기기의 `Music` 및 `Download` 폴더 음원이 자동으로 인덱싱됩니다.
+1. [GitHub Releases v1.0.0](https://github.com/ideafactory86/ideafactory-mixing-studio/releases/tag/v1.0.0)에서 **`IdeaFactory-Mixing-Studio-v1.0.0-android.apk`**를 다운로드하여 안드로이드 스마트폰에 설치합니다.
+2. 첫 실행 시 저장소 접근 권한을 허용하면 기기의 `Music` 및 `Download` 폴더 음원이 자동으로 스캔됩니다.
+3. 앱 상단 `[퀵송]` 또는 `[메뉴 -> 행사 -> 건배사]`에서 자주 쓰는 곡을 슬롯 1~8에 등록해 바로 재생할 수 있습니다.
+4. 상단 `[아이디어팩토리 믹싱 스튜디오]` 로고를 누르면 앱 안내 및 공식 홈페이지 정보를 확인할 수 있습니다.
 
 ---
 
-## 소스 코드로 직접 실행 및 빌드 (Development & Build)
+## 소스 코드로 Android APK 직접 빌드 (Development & Build)
 
 ### 요구 사항 (Prerequisites)
-- Node.js 18+ (권장 20+)
-- Android APK 빌드 시: JDK 17+, Android SDK (Gradle Wrapper 포함)
-
-### PC 개발 서버 / Electron 실행
-```bash
-cd desktop
-npm install
-npm start
-```
-
-### PC Windows 포터블 EXE 빌드
-```bash
-cd desktop
-npm install
-node tools/build_win.js
-```
-빌드 결과물은 `desktop/dist/IdeaFactory Mixing Studio-win32-x64/`에 생성됩니다.
+- Node.js 18+ (웹 자산 동기화용)
+- JDK 17+, Android SDK (Gradle Wrapper 포함)
 
 ### Android APK 빌드
 ```bash
