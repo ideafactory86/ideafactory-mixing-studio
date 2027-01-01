@@ -1,0 +1,73 @@
+/* Standalone controls for the Android mixer. Keep the large-button page intact. */
+.has-live-beat-panel.android-app #btnAutoMix,
+body:not([data-view="studio"]) #liveBeatSheet,
+#liveBeatSheet[hidden] {display:none!important}
+#liveBeatDock {display:flex; gap:5px; flex:none; align-items:center}
+#liveBeatDock button, #liveBeatSheet button {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  border:1px solid #394960; background:linear-gradient(#202e43,#141e30); color:#f3f8ff;
+  border-radius:7px; font:inherit; font-size:14px; font-weight:800;
+  padding:0 9px; min-width:0; white-space:nowrap; cursor:pointer;
+  touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent;
+}
+#liveBeatDock button {height:26px; font-size:12px; border-radius:5px}
+#liveBeatDock #liveBeatOpen {color:#ffdf95; border-color:#ae7932; background:linear-gradient(#483316,#271f18)}
+#liveBeatDock #liveBeatNow {font-size:11px; font-variant-numeric:tabular-nums; color:#fff3dc}
+#liveBeatDock.lb-on #liveBeatOpen, #liveBeatDock #liveBeatOpen[aria-expanded=true] {
+  color:#61ffe2; border-color:#38cfb6; background:linear-gradient(#11403f,#0b2429);
+}
+#liveBeatDock #liveBeatCut, #liveBeatSheet #liveBeatStop {
+  background:linear-gradient(#612337,#3a1722); border-color:#bb445c; color:#ffe5e9;
+}
+#liveBeatSheet button:disabled, #liveBeatDock button:disabled {opacity:.5; cursor:default}
+#liveBeatSheet {
+  position:fixed; z-index:1100; bottom:max(5px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  width:min(1040px,calc(100% - 14px)); box-sizing:border-box;
+  max-height:calc(100% - 68px); overflow-y:auto; overscroll-behavior:contain;
+  display:grid; grid-template-columns:2fr 1fr; gap:8px; padding:10px;
+  border:1px solid #3e6378; border-top:2px solid #40d1bd; border-radius:13px;
+  background:linear-gradient(125deg,#152337,#0d1423 62%); color:#edf7ff;
+  box-shadow:0 -6px 22px #02061499; font-size:14px; font-weight:700;
+}
+#liveBeatSheet .lb-head {grid-column:1/-1; display:flex; gap:12px; align-items:center}
+#liveBeatSheet strong {color:#76f4d2; font-size:16px}
+#liveBeatInfo {color:#c1d2e7; font-size:13px; font-variant-numeric:tabular-nums}
+#liveBeatSheet label {margin-left:auto; display:flex; gap:10px; align-items:center; color:#deebf7}
+#liveBeatSheet output {color:#78efd9; min-width:42px; font-variant-numeric:tabular-nums}
+#liveBeatSheet #liveBeatVol {width:min(27vw,270px); height:34px; accent-color:#45e0be; touch-action:none; margin:0}
+#liveBeatSheet #liveBeatClose {height:35px; min-width:84px}
+#liveBeatSheet .lb-pads, #liveBeatSheet .lb-tools {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#liveBeatSheet .lb-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+#liveBeatSheet :is(.lb-pads,.lb-tools) button {height:clamp(44px,11vh,64px);font-size:15px}
+#liveBeatSheet .lb-pads button {border-top:3px solid var(--tone,#f3b74c); font-size:16px}
+#liveBeatSheet small {color:var(--tone,#afc4df);font-size:12px; font-weight:700}
+#liveBeatSheet .lb-hold {touch-action:none; -webkit-touch-callout:none; flex-direction:column; gap:0}
+#liveBeatSheet button.lb-next {border:2px dashed #fcd97d}
+#liveBeatSheet button[aria-pressed=true], #liveBeatSheet button:enabled:active {
+  background:var(--tone,#73f7da);color:#091321; border-color:#ddfff9;
+}
+#liveBeatSheet button[aria-pressed=true] small {color:#0e2436}
+@media (max-width:960px) {
+  #liveBeatDock button {padding-inline:5px}
+  #liveBeatDock #liveBeatNow {display:none}
+  #liveBeatSheet :is(.lb-pads,.lb-tools) button {font-size:13px}
+}
+@media (max-width:760px) {
+  .has-live-beat-panel.android-app #statusDockBar {overflow-x:auto; scrollbar-width:none}
+  .has-live-beat-panel.android-app #statusDockBar > * {flex:none}
+  #liveBeatSheet {grid-template-columns:1fr; padding:7px; gap:6px}
+  #liveBeatSheet .lb-head {flex-wrap:wrap; gap:5px}
+  #liveBeatSheet .lb-head label {order:3; width:100%; margin:0}
+  #liveBeatSheet #liveBeatVol {flex:1}
+  #liveBeatSheet #liveBeatClose {margin-left:auto; min-width:60px}
+  #liveBeatSheet .lb-tools, #liveBeatSheet .lb-pads {gap:4px}
+  #liveBeatSheet .lb-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #liveBeatSheet button {padding-inline:3px; gap:2px}
+  #liveBeatSheet .lb-pads button {flex-direction:column}
+  #liveBeatSheet small {font-size:10px}
+}
+@media (max-height:440px) and (min-width:761px) {
+  #liveBeatSheet {padding:5px; gap:4px}
+  #liveBeatSheet .lb-tools, #liveBeatSheet .lb-pads {gap:4px}
+  #liveBeatSheet :is(.lb-pads,.lb-tools) button {height:40px}
+}

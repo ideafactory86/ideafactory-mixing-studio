@@ -1,0 +1,17 @@
+node_modules/
+desktop/dist/
+desktop/config/
+desktop/tracks/
+desktop/cache/
+desktop/data/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+__pycache__/
+*.pyc
+*.pyo
+*.zip
+*.apk
+.DS_Store
+Thumbs.db

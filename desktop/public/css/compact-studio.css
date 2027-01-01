@@ -1,0 +1,150 @@
+/* Studio command strip and non-modal tools, Android only */
+#compactStrip, #csPanel[hidden], #csPanel .cs-grid[hidden], body:not([data-view="studio"]) #csPanel {display:none!important}
+body.android-app.compact-studio[data-view=studio] #topbar {
+ display:flex!important;flex:0 0 auto; padding:5px 10px; min-height:46px!important; height:auto!important; width:100%;
+ background:#0c111b; border-bottom:1px solid #233042; overflow:visible; box-sizing:border-box; position:relative; z-index:60;
+}
+.compact-studio[data-view=studio] #topbar :is(.topbar-left,.topbar-right),body.compact-studio[data-view=studio] #statusDockBar {display:none!important}
+body.compact-studio[data-view=studio] #compactStrip{display:flex!important; align-items:center; gap:6px; width:100%; flex:1; min-width:0}
+.cs-brand{display:flex;align-items:center;gap:9px;color:#f5f8ff;white-space:nowrap;font-size:15px;letter-spacing:-.3px}
+.cs-brand img{height:31px;width:31px;border-radius:8px}
+#csStatus {font-size:12px;font-weight:600;color:#a5b3c5;padding-left:10px;border-left:1px solid #374353}
+#csStatus.warn {color:#ffc86b}
+.cs-main {display:flex;gap:7px;margin-left:auto;align-items:center}
+#compactStrip .cs-main button,#csPanel button,#csRow button {
+ min-width:0;border:1px solid #34435b;background:#182334;color:#e9eff9;font:inherit;font-size:15px;
+ font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:0 15px;height:36px;border-radius:8px;white-space:nowrap; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+#compactStrip .cs-main svg {width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+#compactStrip #btnAndroidSfxPopup {color:#9adaff;border-color:#255779;background:#102c42}
+#compactStrip #btnAndroidSfxPopup::before {content:"";height:10px;width:3px;box-shadow:-5px 2px 0 -0.25px currentColor,5px -2px 0 -0.25px currentColor; background:currentColor;margin:0 6px;border-radius:2px}
+#compactStrip #csQuick {color:#ffda93;border-color:#775834;background:#382919}
+#compactStrip #csQuick[aria-expanded=true] {background:#60421b;border-color:#ffbd54;color:#fff0cf}
+#compactStrip #liveBeatOpen {color:#70e9d6;border-color:#27625c;background:#102e30}
+#compactStrip #liveBeatNow {display:none!important}
+#compactStrip #liveBeatDock.lb-on #liveBeatOpen,#compactStrip #liveBeatOpen[aria-expanded=true]{background:#11605d;border-color:#42dfca;color:#d9fffc}
+#compactStrip #btnAndroidSfxPopup[aria-expanded=true],#compactStrip #csTools[aria-expanded=true]{background:#124878;color:#e7f6ff;border-color:#2dbbff}
+#compactStrip #btnPauseAll,#compactStrip #liveBeatCut {background:#451e2d;border-color:#a13c55;color:#ffd1dc}
+#compactStrip #liveBeatCut:disabled{display:none}
+#compactStrip .cs-main button:active,#csPanel button:active,#csRow button:active{filter:brightness(1.5)}
+#csPanel {
+ position:fixed;bottom:max(5px,env(safe-area-inset-bottom));right:7px;z-index:1102;
+ width:min(780px,calc(100vw - 14px));border:1px solid #455c74;border-top:2px solid #76bcff;
+ padding:10px;box-sizing:border-box;max-height:calc(100dvh - 62px);overflow:auto;overscroll-behavior:contain;
+ border-radius:13px;background:linear-gradient(130deg,#17253a,#0b1322 78%);box-shadow:0 -8px 30px #0008;
+}
+body[data-video-deck] #csPanel{right:calc(var(--lv-size) + 2px);width:min(780px,calc(100vw - var(--lv-size) - 9px))}
+.cs-head,.cs-tabs {display:flex; align-items:center;gap:6px}
+.cs-head {margin-bottom:8px}
+.cs-tabs {flex:1}
+#csPanel .cs-tabs button{background:transparent;border:1px solid transparent;color:#bfcfe0;height:34px;min-width:72px}
+#csPanel .cs-tabs button[aria-pressed=true]{color:#cbe9ff;background:#143d5d;border-color:#298bc3}
+#csPanel #csClose{height:33px;font-size:14px}
+#csClose span{font-size:21px}
+#csPanel .cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#csPanel .cs-grid > button{height:clamp(37px,9.5vh,55px);font-size:16px; background:linear-gradient(#22324a,#18243a)}
+#csPanel .cs-grid button small {font-size:11px;letter-spacing:.4px;color:#9caec6}
+#csPanel .cs-grid button[aria-pressed=true] small{color:#5df2cf}
+#csPanel .cs-grid [data-link=padStop]{color:#ffbdd1;background:#431b2a;border-color:#943e56}
+#csPanel .cs-grid [data-link=btnAndroidToastPopup]{color:#ffd899}
+#csPanel .cs-grid [data-link=btnEventTools]{color:#8de0ff}
+#csPanel .cs-songs {display:block}
+#csPanel #quickTrackBar {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 35px;height:auto;max-height:none;padding:0;margin:0;border:0;gap:6px;background:transparent}
+#csPanel #quickTrackBar :is(#btnQuickBarToggle,#btnOpenToastPopup) {display:none}
+#csPanel #quickSlotsGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;grid-area:1/1/2/-1; min-width:0}
+#csPanel #quickSlotsGrid .quick-slot-btn {display:flex; height:44px;padding:0 8px;min-width:0;justify-content:flex-start}
+#csPanel #quickSlotsGrid .quick-slot-btn b{color:#70d4ff}
+#csPanel #quickSlotsGrid .qs-label {overflow:hidden;text-overflow:ellipsis;min-width:0}
+#csPanel #quickSlotsGrid .is-empty .qs-label{color:#98acc5}
+#csPanel #quickSlotsGrid .playing{border-color:#37dfc1;background:#134039}
+body.compact-studio #tabLocal .tracks-top-bar :is(#btnLoadSelectedA,#btnLoadSelectedB,#btnRescanLib,#btnExpandBrowser) {display:none!important}
+body.compact-studio.browser-expanded #tabLocal .tracks-top-bar #btnExpandBrowser {display:inline-flex!important}
+body.compact-studio #libraryTbody :is(.row-fav-btn,.row-quick-btn){display:none!important}
+body.compact-studio #tabLocal #libraryTbody .row-load-btns .cs-row-menu {background:transparent;border:none;color:#acbcd1; font-size:17px!important;font-weight:bold; width:36px;min-width:30px;height:28px;padding:0!important;touch-action:manipulation}
+body.compact-studio #tabLocal .dj-track-table th:nth-child(8){width:151px!important}
+body.compact-studio #libSearch{min-width:clamp(85px,21vw,280px)}
+#csRow {position:fixed;inset:auto;margin:0;padding:8px;border:1px solid #3a546e;background:#101b2b;border-radius:10px;color:#f6fcff;max-width:min(93vw,450px);box-sizing:border-box;box-shadow:0 5px 20px #0008}
+#csRow:popover-open{display:flex;flex-wrap:wrap;gap:5px}
+#csRow strong{padding:3px 3px 5px;flex:0 0 100%;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:14px}
+#csRow button{font-size:14px;flex:auto;padding:0 10px}
+body.compact-studio:has(#csPanel:not([hidden])) .toast-host{display:none}
+@media(min-width:771px) and (max-width:940px){
+ #compactStrip .cs-main button{padding:0 9px}
+ .cs-brand strong{display:none}
+}
+@media(max-width:770px){
+ .cs-brand strong,#csStatus{display:none}
+ #compactStrip .cs-main button{padding:0 8px;font-size:14px}
+ body.compact-studio[data-view=studio] #compactStrip .cs-main{flex:1}
+ #compactStrip .cs-main>button,#compactStrip #liveBeatDock,#compactStrip #liveBeatOpen{flex:auto}
+ #csPanel .cs-tabs button{min-width:0;flex:1;padding:0 5px}
+ #csPanel #csClose{padding:0 7px}
+ #csPanel .cs-grid > button{font-size:13px;gap:4px;padding:0 4px}
+ body[data-video-deck] #csPanel{width:calc(100vw - 14px);right:7px;bottom:218px;max-height:calc(100dvh - 280px)}
+}
+@media(max-width:600px){
+ body.compact-studio[data-view=studio] #topbar {padding:5px!important}
+ .cs-brand{display:none}
+ #compactStrip .cs-main{gap:4px}
+ #compactStrip .cs-main button {padding:0 clamp(2px,1.35vw,6px);gap:4px;font-size:13px}
+ #compactStrip #btnAndroidSfxPopup {font-size:0}
+ #compactStrip #btnAndroidSfxPopup:before{display:none}
+ #compactStrip #btnAndroidSfxPopup:after{content:"효과음";font-size:13px}
+ #compactStrip .cs-main svg{display:none}
+ #compactStrip #liveBeatDock.lb-on #liveBeatCut{font-size:0;max-width:33px}
+ #compactStrip #liveBeatDock.lb-on #liveBeatCut:after{content:"■";font-size:14px}
+ body.compact-studio #tabLocal .dj-track-table th:nth-child(8){width:94px!important}
+ body.compact-studio #tabLocal #libraryTbody .row-load-btns .cs-row-menu{min-width:22px;width:22px}
+ #csPanel .cs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #csPanel #quickSlotsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #csPanel #quickTrackBar button{padding:0 4px; font-size:13px}
+}
+
+/* One panel, two independent sets of eight songs, one live level. */
+#csPanel #quickTrackBar {
+  display:flex!important;flex-direction:column;gap:7px;
+}
+#csPanel .cs-quick-controls {display:flex;align-items:center;gap:7px;width:100%}
+#csPanel .cs-quick-controls button {font-size:14px;height:34px;padding:0 11px}
+#csPanel .cs-banks {display:flex;gap:4px}
+#csPanel .cs-banks button {color:#acbdd3}
+#csPanel .cs-banks button[aria-pressed=true]{background:#503615;color:#ffe4ac;border-color:#d49b44}
+#csPanel #csFun[aria-pressed=true]{background:#20385a;color:#c6e6ff;border-color:#5692da}
+#csPanel .cs-q-volume{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 6px;font-size:14px;font-weight:700;color:#dce9fb;white-space:nowrap}
+#csPanel .cs-q-volume input{width:0;flex:1;height:32px;margin:0;touch-action:none;min-width:0;accent-color:#ffbe5d}
+#csPanel .cs-q-volume output{color:#ffd18a;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+#csPanel #csToastSlots,#csPanel #quickSlotsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+#csPanel #csToastSlots[hidden],#csPanel #quickSlotsGrid[hidden]{display:none!important}
+#csPanel #quickTrackBar :is(.quick-slot-btn,.cs-cheers-song){
+ display:flex;height:44px;justify-content:flex-start;min-width:0;gap:7px;font-size:14px;padding:0 8px;overflow:hidden
+}
+#csPanel #quickTrackBar .qs-label{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#csPanel #csToastSlots b{color:#ffcb72}
+#csPanel #quickTrackBar .is-playing{background:#123d36;border-color:#32dabc;color:#a1ffe6}
+#csPanel #quickTrackBar .is-empty .qs-label{color:#97aabe}
+#csPanel #quickTrackBar .quick-slot-btn .qs-cue{display:none}
+body.android-app #btnStudioOpenYtApp,body.android-app #mBtnOpenYtApp{background:#3b1423;border-color:#a4465b;color:#ffe7ed;white-space:nowrap}
+@media(max-width:640px){
+ #csPanel .cs-quick-controls{flex-wrap:wrap;gap:5px}
+ #csPanel .cs-banks{flex:1}
+ #csPanel #quickTrackBar .cs-quick-controls button{flex:auto;padding:0 8px;min-height:36px}
+ #csPanel .cs-q-volume{order:4;flex:0 0 100%;box-sizing:border-box}
+ #csPanel #csToastSlots,#csPanel #quickSlotsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #csPanel #quickTrackBar :is(.quick-slot-btn,.cs-cheers-song){height:44px;gap:5px;padding:0 6px;font-size:13px}
+}
+
+/* Keep the bank switches stationary in the landscape studio. */
+@media (orientation:landscape) and (min-width:771px) {
+ body.android-app[data-view=studio] #dlgAndroidSfx .android-sfx-tabs {grid-area:1/2;margin:0;align-self:stretch}
+ body.android-app[data-view=studio] #dlgAndroidSfx :is(#dlgAndroidSfxGrid,#dlgAndroidSfxMemeGrid) {
+   grid-area:2/2/4/3;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-self:stretch;min-height:150px
+ }
+ body.android-app[data-view=studio] #dlgAndroidSfx #dlgAndroidSfxMemeGrid button {height:auto;min-height:46px;padding:2px 4px}
+}
+
+.cs-brand .if-mark{display:block;position:relative;width:30px;height:34px;overflow:hidden;flex:none}
+.cs-brand .if-mark img{position:absolute;left:-13px;top:-12px;width:42px;height:45px;border-radius:0}
+.cs-brand strong{font-size:16px;font-weight:800;letter-spacing:-.5px}
+@media (min-width:771px) and (max-width:980px){.cs-brand strong{display:block;font-size:14px}#csStatus{display:none}}
+@media (min-width:981px) and (max-width:1160px){#compactStrip .cs-main button{padding:0 10px}}

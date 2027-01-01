@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06080d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="아이디어팩토리 믹싱 스튜디오">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <title>아이디어팩토리 믹싱 스튜디오</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/live-beat-panel.css">
+  <link rel="stylesheet" href="/css/video-deck.css">
+  <link rel="stylesheet" href="/css/compact-studio.css">
+</head>
+<body data-view="studio">
+  <!-- Always-rendered shared SVG defs so hiding .djuced-brand on <=1020px never blanks mixer knobs -->
+  <svg id="studioSvgDefs" class="studio-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="dialTop" x2="0%" y2="100%">
+        <stop stop-color="#515e72"/><stop offset=".45" stop-color="#29313f"/><stop offset="1" stop-color="#141b26"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <!-- ==================== PRO TOP APP BAR ==================== -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button type="button" class="djuced-brand" id="btnBrandAbout" title="아이디어팩토리 믹싱 스튜디오 안내 및 공식 홈페이지">
+        <img class="studio-brand-icon" src="/icons/app-icon-128.png" width="24" height="24" alt="" decoding="async">
+        <span class="brand-main">아이디어팩토리</span><span class="brand-accent">믹싱 스튜디오</span><span class="brand-pro-tag">PRO</span>
+      </button>
+      <div class="layout-pills" role="group" aria-label="화면 구성">
+        <button type="button" class="top-pill" id="btnConsoleView" aria-pressed="false" title="선곡용 간편 화면과 전체 조작 전환 (C)">간편 화면</button>
+        <button type="button" class="top-pill" id="btnTopExpandBrowser" title="덱을 접고 폴더·곡 목록을 크게 보기 (단축키 B)">목록 크게</button>
+        <button type="button" class="top-pill vdj-pill" id="btnToggleVdj" title="좌측 하단 미니 영상 모니터 열기/닫기">미니 영상</button>
+        <button type="button" class="top-pill" id="btnTopStandby" title="대기 중 TV/외부 모니터용 대기화면(영상+비주얼라이저+자막+QR) 새 창 열기">대기화면</button>
+        <button type="button" class="top-pill event-pill" id="btnEventTools" aria-controls="eventDrawer" aria-expanded="false" title="노래맞추기 · 조그 룰렛 · 점수판/폭탄 · 큐시트 · 댄스배틀 · 대기화면/QR (E)">행사 모드<span class="req-dot" id="topGuestDot" hidden>0</span></button>
+        <button type="button" class="top-pill" id="btnConsoleHud" aria-controls="consoleHudHost" aria-expanded="false" title="하단 가상 허큘리스 콘솔 LED 미러 HUD 열기/닫기 (H)">콘솔 HUD</button>
+        <button type="button" class="top-pill shift-guide-pill" id="btnShiftGuide" aria-pressed="false" title="허큘리스 콘솔 SHIFT 단축키 안내 표 열기/고정">SHIFT 안내</button>
+        <button type="button" class="top-pill" id="btnToggleSampler" title="하단 컬러 샘플러 덱 C/D 열기/닫기">샘플러</button>
+        <button type="button" class="top-pill mode-btn active" data-mode="studio">PC</button>
+        <button type="button" class="top-pill mode-btn" data-mode="remote">폰 원격</button>
+        <button type="button" class="top-pill mode-btn" data-mode="solo">폰 단독</button>
+        <button type="button" class="top-pill android-yt-shortcut" id="btnAndroidQuickYt" title="앱 내 YouTube 검색과 A/B 덱 재생" hidden>유튜브</button>
+        <button type="button" class="top-pill android-ytm-shortcut" id="btnAndroidQuickYtMusic" title="유튜브 뮤직 앱 바로 열기" hidden>YT뮤직</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="top-pill magic-pill" id="btnAutoMix" aria-controls="magicPanel" aria-pressed="false" title="BPM 동기화 라이브 비트 머신 · 효과음 · 리믹스 패드 열기 (콘솔 MAGIC)">비트</button>
+      <button type="button" class="top-pill active" id="btnScratchMode" aria-pressed="true" title="조그를 누르면 멈춥니다. 짧게 긁으면 원위치에서, 길게 돌리면 앞뒤로 옮긴 위치에서 이어집니다.">SCRATCH</button>
+      <button type="button" class="top-pill" id="btnEcoMode" title="화면 프레임 전환 (60 FPS <-> 20 FPS 초절전)">60 FPS</button>
+      <button type="button" class="top-pill vfx-pill" id="btnVisualFx" data-vfx="lite" title="시각 효과 강도 전환 (라이트 -> 풀 -> 끔 · 저사양 노트북은 라이트 권장)">비주얼: 라이트</button>
+
+      <div class="zoom-group" title="고해상도/저해상도 글자 크기 배율 조절">
+        <button type="button" class="top-pill zoom-btn" id="btnZoomOut" aria-label="화면 축소">A-</button>
+        <span class="zoom-label" id="uiScaleLabel">100%</span>
+        <button type="button" class="top-pill zoom-btn" id="btnZoomIn" aria-label="화면 확대">A+</button>
+      </div>
+
+      <button type="button" class="top-pill phone-pill" id="btnOpenPhone" title="아이폰/안드로이드 QR 연동">
+        <span class="ws-led" id="wsDot"></span>
+        <span id="phoneStatusText">폰 (0)</span>
+      </button>
+
+      <button type="button" class="top-pill" id="btnFullscreen" title="전체화면 (F11)">전체</button>
+      <button type="button" class="top-pill" id="btnDeckTips" aria-controls="deckTips" aria-expanded="false" aria-keyshortcuts="F1" title="CUE · SYNC · SHIFT를 언제 쓰나요? (F1)">사용 팁</button>
+      <button type="button" class="top-pill" id="btnOpenSettings" title="자동 다음곡·모니터 이어폰·폴더·해상도 설정">설정</button>
+      <span class="top-clock" id="topClock">12:00</span>
+    </div>
+  </header>
+
+  <aside id="deckTips" aria-labelledby="deckTipsTitle" hidden>
+    <div class="tips-heading">
+      <strong id="deckTipsTitle">콘솔 사용 팁</strong>
+      <span>예시 &nbsp; <b>A</b> 재생 중 → <b>B</b> 준비 → B 재생 → B SYNC → 가로 페이더를 B로</span>
+      <button type="button" class="dock-mini-btn" id="btnCloseTips" title="사용 팁 닫기 (F1)">닫기</button>
+    </div>
+    <div class="tips-content">
+      <section data-tip="cue">
+        <h3><b>CUE</b> 재생 버튼 옆 · 시작점 잡기</h3>
+        <p>일시정지하고 원하는 위치로 옮긴 뒤 눌러요. 그 자리에서 길게 누르면 놓을 때까지 들려요. <em>재생 중 누르면 시작점으로 돌아가 멈춰요.</em></p>
+      </section>
+      <section data-tip="sync">
+        <h3><b>SYNC</b> 두 곡을 겹칠 때</h3>
+        <p>A가 나올 때 B의 SYNC를 누르면 B의 속도와 박자를 A에 한 번 맞춰요. <em>한 곡씩 끊어 넘길 때는 생략해도 돼요.</em></p>
+      </section>
+      <section data-tip="hot">
+        <h3><b>CUE / SAMPLER 1–8</b> 후렴 점프 & 퀵송·효과음</h3>
+        <p><b>CUE</b> 모드에서 후렴 첫 박에 누르면 저장·점프돼요. <b>콘솔 왼쪽(A) SAMPLER 1~8 = 퀵송 · 오른쪽(B) SAMPLER 1~8 = 효과음</b>으로 바로 재생됩니다.</p>
+      </section>
+      <section data-tip="shift">
+        <h3><b>SHIFT / REC</b> 누른 채 다른 버튼 쓰기</h3>
+        <p>콘솔 <b>REC</b> 버튼은 <em>모든 효과 종료(음악 유지) 원터치</em>, <b>SHIFT + REC</b>는 <em>4박 루프캡처</em>입니다. 상단 <b>[SHIFT 안내]</b> 또는 콘솔 SHIFT를 누르면 전체 단축키 표가 바로 뜹니다.</p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ==================== AT-A-GLANCE CONTROLLER & AUTO-NEXT STATUS STRIP ==================== -->
+  <div class="status-dock-bar" id="statusDockBar">
+    <!-- Left: Unmistakable Controller Connection Status -->
+    <div class="ctrl-status-cluster">
+      <button type="button" class="ctrl-main-badge disconnected" id="btnOpenMidi" title="클릭 시 컨트롤러 진단·노브 보정·버튼 안내 창 열기">
+        <span class="midi-led warn" id="midiDot"></span>
+        <span class="ctrl-state-tag" id="midiStatusText">확인 중</span>
+        <span class="ctrl-device-name" id="ctrlDeviceLabel">Hercules USB 콘솔 검색 중...</span>
+      </button>
+      <div class="midi-io-lamps" title="실시간 MIDI 신호 송수신 램프">
+        <span class="io-lamp" id="midiInLamp">IN</span>
+        <span class="io-lamp" id="midiOutLamp">OUT</span>
+      </div>
+      <button type="button" class="dock-mini-btn" id="btnQuickReconnectMidi" title="USB 콘솔 즉시 다시 검색">재연결</button>
+      <span class="hw-hud-pill" id="hwActivityPill" title="콘솔을 만지면 실시간으로 표시됩니다">HW 대기</span>
+    </div>
+
+    <!-- Android Studio Instant 7-Pad SFX Bar (0px extra vertical height; hidden on PC Desktop) -->
+    <div class="studio-android-sfx-bar" id="studioAndroidSfxBar" role="group" aria-label="스튜디오 즉시 효과음" hidden>
+      <button type="button" class="m-sfx-btn sfx-airhorn" data-m-sfx-bank="basic" data-m-sfx-idx="0">뿜뿜뿜</button>
+      <button type="button" class="m-sfx-btn sfx-applause" data-m-sfx-bank="basic" data-m-sfx-idx="1">박수</button>
+      <button type="button" class="m-sfx-btn sfx-crowd" data-m-sfx-bank="basic" data-m-sfx-idx="2">함성</button>
+      <button type="button" class="m-sfx-btn sfx-drumroll" data-m-sfx-bank="ceremony" data-m-sfx-idx="1">두구두구</button>
+      <button type="button" class="m-sfx-btn sfx-tada" data-m-sfx-bank="variety" data-m-sfx-idx="7">짜잔!</button>
+      <button type="button" class="m-sfx-btn sfx-ding" data-m-sfx-bank="variety" data-m-sfx-idx="0">딩동댕</button>
+      <button type="button" class="m-sfx-btn sfx-buzz" data-m-sfx-bank="variety" data-m-sfx-idx="1">땡!</button>
+    </div>
+
+    <!-- Right: MC Live Controls + Quick FX + Auto-Next Controls -->
+    <div class="quick-fx" role="group" aria-label="효과음과 MC 제어">
+      <button type="button" class="dock-mini-btn talkover-btn" id="btnTalkover" aria-pressed="false" title="MC 멘트 토크오버: BGM을 0.35초 만에 -14dB로 낮춤 (단축키 T)">MC 멘트</button>
+      <button type="button" class="dock-mini-btn fadeout-btn" id="btnSmoothFade" title="2.5초 부드러운 페이드아웃 후 자동 일시정지 (칼정지 방지)">부드러운 종료</button>
+      <button type="button" class="dock-mini-btn loadlock-btn" id="btnLoadLock" aria-pressed="false" title="안전 잠금: 재생 중인 덱 실수 로드 차단 (SHIFT+LOAD 또는 2연타로 강제 교체)">안전 잠금</button>
+      <button type="button" class="dock-mini-btn looper-btn" id="btnLiveLoopCapture" aria-pressed="false" title="실시간 4박 라이브 루프 캡처/재생 토글 (우클릭·Shift: 비우기 / 콘솔: SHIFT+REC)">루프캡처</button>
+      <button type="button" class="dock-mini-btn" id="btnQuickFx" aria-controls="magicPanel" aria-pressed="false" title="효과음 열기 · SAMPLER와 키보드 1~8">효과음</button>
+      <label class="quick-volume" id="quickSamplerVolWrap" title="효과음과 드럼 음량 (0~250%) · 0%는 음소거 · 음악 음량은 그대로 유지 · 패드 위 다이얼로도 조절">
+        <input id="quickPadLevel" type="range" min="0" max="2.5" step="0.01" value="1.25" aria-label="효과음 볼륨">
+        <output for="quickPadLevel" id="padLevelText">125%</output>
+      </label>
+      <button type="button" class="dock-mini-btn android-sfx-popup-btn" id="btnAndroidSfxPopup" title="효과음 패드 &amp; 볼륨 조절 팝업 열기" hidden>효과음 125%</button>
+      <button type="button" class="dock-mini-btn android-toast-popup-btn" id="btnAndroidToastPopup" title="건배사·파티 바로재생 팝업 열기" hidden>건배사</button>
+      <button type="button" class="dock-mini-btn" id="padHorn" title="스크래치 컷 · 1박 · 단축키 9">스크래치<b>(9)</b></button>
+      <button type="button" class="dock-mini-btn" id="padBass" title="서브 드롭 · 4박 · 단축키 0">드롭<b>(0)</b></button>
+      <button type="button" class="dock-mini-btn panic-fx-btn" id="padStop" title="모든 효과 종료 (콘솔 REC / Esc) · 재생 중인 음악은 유지하고 모든 FX·에코·백스핀·슬로모·필터·비트·샘플·MC멘트 즉시 해제">모든 효과 종료</button>
+      <button type="button" class="dock-mini-btn" id="btnPauseAll" title="전체 일시정지 · Space로 멈춤 / 덱 이어 재생">Ⅱ 전체 멈춤</button>
+    </div>
+    <div class="autonext-cluster">
+      <button type="button" class="dock-mini-btn monitor-pill" id="btnQuickMonitor" title="마스터 스피커 및 헤드폰 출력 설정">출력: PC 기본</button>
+      <button type="button" class="dock-mini-btn hercules-4ch-btn" id="btnQuickHercules4ch" aria-pressed="false" title="허큘리스 본체 후면 빨강·하얀 RCA(1·2 마스터) + 헤드폰(3·4 PFL) 원클릭 전환">본체 4CH</button>
+      <button type="button" class="dock-mini-btn autonext-btn" id="btnAutoDj" title="곡이 끝나면 반대 덱(A<->B)으로 자연스럽게 자동 교대 · 시간 지정 시 믹싱 전환">자동넘김 OFF</button>
+      <select id="selTopAutoNextRule" class="dock-mini-select" aria-label="자동넘김 시점" title="자동넘김 방식 및 시점 선택">
+        <option value="mix:5">5초 전 믹싱</option>
+        <option value="mix:10">10초 전 믹싱</option>
+        <option value="mix:12" selected>12초 전 믹싱</option>
+        <option value="mix:18">18초 전 믹싱</option>
+        <option value="instant:0">끝나면 바로 (A&lt;-&gt;B)</option>
+      </select>
+      <span class="next-track-pill" id="nextTrackBadge" title="다음에 자동으로 넘어갈 예약곡">NEXT: --</span>
+      <button type="button" class="dock-mini-btn next-go-btn" id="btnTriggerNextNow" title="지금 바로 다음 노래로 넘기기">지금 넘김 ›</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PC STUDIO — PRO HIGH-DPI SINGLE-SCREEN 100dvh LAYOUT
+       ===================================================================== -->
+  <main class="studio-workspace" id="studioView">
+    <!-- ==================== UPPER DECKS + CENTER MIXER ==================== -->
+    <section class="upper-stage">
+      <!-- ==================== LEFT DECK A (RUBY RED) ==================== -->
+      <article class="deck-unit deck-a" id="deckPanelA" data-deck="A">
+        <!-- Row 1: FX 1 & Build-Up Bar -->
+        <div class="fx-strip">
+          <button type="button" id="fxMenuA" class="fx-unit-badge" title="덱 A FX 1~8 · 박자 및 강도 조절">FX ▾</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="A:echo" title="1 · 좌우로 튕기는 핑퐁 에코">에코</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="A:reverb" title="2 · 넓게 퍼지는 홀 리버브">리버브</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="A:flanger" title="3 · 제트 플랜저">플랜저</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="A:gate" title="4 · 두 번씩 끊는 더블 컷 게이트">게이트</button>
+          <div class="fx-wet-box">
+            <span>강도</span>
+            <input type="range" class="dj-mini-range" id="fxWetA" min="0" max="1" step="0.02" value="0.48" aria-label="Deck A FX 강도">
+          </div>
+          <button type="button" class="fx-macro-btn buildup-btn" id="btnBuildUpA" data-buildup="A" title="누르는 동안 자동 빌드업(라이저+HPF+롤), 떼면 서브드롭!">빌드업</button>
+          <button type="button" class="fx-macro-btn" data-fx-hold="A:roll" title="7 · 누르고 있으면 1/4 -> 1/8 -> 1/16박으로 빨라지는 가속 롤">롤</button>
+          <button type="button" class="fx-macro-btn" data-fx-hold="A:brake" title="누르는 동안 바이닐 브레이크">브레이크</button>
+        </div>
+
+        <!-- Row 2: Deck A Header Strip -->
+        <div class="deck-header-bar">
+          <div class="deck-letter letter-a">A</div>
+          <div class="mini-jog-wrap" id="jogWrapA" data-jog="A" title="드래그하거나 물리 조그휠로 스크래치/피치벤드">
+            <canvas id="jogCanvasA" width="56" height="56" aria-label="Deck A 조그휠"></canvas>
+          </div>
+          <img class="deck-cover-thumb" id="wfThumbA" alt="" hidden>
+          <div class="deck-meta-col">
+            <div class="deck-track-title" id="wfTitleA">선곡 후 LOAD A</div>
+            <div class="deck-track-sub">
+              <span class="key-pill" id="deckKeyA" title="자동 분석된 음악 키 (Camelot)">--</span>
+              <span class="video-pill" id="deckVidBadgeA" hidden>MV</span>
+              <span class="artist-clip" id="wfArtistA">파일을 끌어 놓으세요</span>
+              <button type="button" class="deck-load-btn deck-load-a" id="btnDeckLoadA" title="목록에서 선택한 곡을 Deck A에 로드">A 로드</button>
+              <label class="inline-file-btn">파일 열기<input type="file" accept="audio/*,video/mp4,video/webm,video/quicktime" data-deck-file="A" hidden></label>
+            </div>
+          </div>
+
+          <div class="deck-time-col">
+            <div class="time-remain" id="wfRemainA">-00:00</div>
+            <div class="time-elapsed" id="wfElapsedA">00:00</div>
+          </div>
+
+
+
+          <div class="deck-bpm-col">
+            <div class="bpm-big" id="wfBpmA">120.0</div>
+            <div class="pitch-row-inline">
+              <span class="pitch-val" id="jogPitchA">0.0%</span>
+              <button type="button" class="tiny-btn" data-action="pitchRange" data-deck="A" id="btnRangeA">+-8%</button>
+              <button type="button" class="tiny-btn" data-action="pitchReset" data-deck="A">0</button>
+            </div>
+          </div>
+
+          <div class="deck-pitch-strip" id="pitchBoxA" title="Deck A 템포 피치 슬라이더">
+            <input type="range" class="dj-v-pitch" id="pitchSliderA" min="-1" max="1" step="0.002" value="0" aria-label="Deck A 템포 피치">
+          </div>
+        </div>
+
+        <!-- Row 3: Wide High-Res 3-Band RGB Waveform -->
+        <div class="deck-waveform-area">
+          <canvas id="wfOverA" class="wf-overview" width="800" height="20" aria-label="Deck A 전체 파형 (클릭 시크)"></canvas>
+          <canvas id="wfZoomA" class="wf-zoom" width="800" height="120" aria-label="Deck A 줌 파형 및 비트그리드"></canvas>
+          <div id="idleArtA" class="deck-idle-art" aria-hidden="true"></div>
+        </div>
+
+        <!-- Row 4a: Loop + Hot Cues -->
+        <div class="deck-control-strip">
+          <div class="loop-strip">
+            <button type="button" class="loop-io-btn" data-loop-io="A:in" title="반복 시작점 (Loop In)">IN</button>
+            <div class="loop-sizes" id="loopSizesA">
+              <button type="button" class="loop-sz" data-loop="A:0.5">1/2</button>
+              <button type="button" class="loop-sz" data-loop="A:1">1</button>
+              <button type="button" class="loop-sz" data-loop="A:2">2</button>
+              <button type="button" class="loop-sz" data-loop="A:4">4</button>
+              <button type="button" class="loop-sz" data-loop="A:8">8</button>
+            </div>
+            <button type="button" class="loop-io-btn" data-loop-io="A:out" title="반복 끝점 / 해제 (Loop Out)">OUT</button>
+          </div>
+
+          <div class="hotcue-strip">
+            <span class="strip-lbl">CUE</span>
+            <div class="hc-dots" id="hotCuesA"></div>
+          </div>
+        </div>
+
+        <!-- Row 4b: Real-Time Tune / Key Lock -->
+        <div class="deck-pro-strip">
+          <div class="tune-group" role="group" aria-label="Deck A 실시간 키 조절">
+            <button type="button" class="tune-btn" id="btnKeyLockA" data-keylock="A" title="속도를 바꿔도 원곡 음정 유지">키고정</button>
+            <button type="button" class="tune-step" data-tune="A:-1" title="반음 내리기">-</button>
+            <span class="tune-readout" id="tuneValA" data-tune-reset="A" title="클릭 시 키 초기화">0키</span>
+            <button type="button" class="tune-step" data-tune="A:1" title="반음 올리기">+</button>
+            <button type="button" class="tune-btn keysync-btn" data-keysync="A" title="Deck B 키에 자동으로 하모닉 키맞춤">키맞춤</button>
+          </div>
+        </div>
+
+        <!-- Row 4c: Easy Controls + Advanced Popover + Round Transport -->
+        <div class="deck-transport-bar">
+          <div class="deck-utility-mini">
+            <button type="button" class="tiny-btn easy-seek-btn" data-deck-start="A" title="곡 맨 처음(00:00)으로 즉시 이동">처음</button>
+            <button type="button" class="tiny-btn easy-seek-btn" data-sec-jump="A:-10" title="10초 뒤로 이동 (SHIFT+클릭: 30초 뒤로)">-10초</button>
+            <button type="button" class="tiny-btn easy-seek-btn" data-sec-jump="A:10" title="10초 앞으로 이동 (SHIFT+클릭: 30초 앞으로)">+10초</button>
+            <button type="button" class="tiny-btn hl-btn" data-highlight="A" title="자동 감지된 하이라이트(후렴구) 또는 CUE 1로 즉시 점프">하이라이트</button>
+            <button type="button" class="tiny-btn deck-fade-btn" data-deck-fade="A" title="이 덱만 2.5초 부드럽게 페이드아웃 후 일시정지">페이드</button>
+            <button type="button" class="tiny-btn freeze-btn" data-echo-freeze="A" title="마지막 한 마디만 무한 에코로 남기며 부드럽게 정지">에코종료</button>
+            <button type="button" class="tiny-btn spin-btn" data-backspin="A" title="턴테이블 백스핀 정지">백스핀</button>
+            <button type="button" class="tiny-btn slowmo-btn" data-slowmo="A" title="누르는 동안 0.5배속 하프타임 슬로모션, 떼면 원속도 복귀">슬로모</button>
+            <button type="button" class="tiny-btn adv-pop-btn" id="btnAdvDeckA" popovertarget="advDeckPopA" aria-expanded="false" title="고급 비트매치 (밀기/당김, TAP, GRID 1, 마디점프, 1/8·1/4 루프)">고급 ▾</button>
+          </div>
+
+          <div class="djuced-transport">
+            <button type="button" class="sync-tag-btn" id="btnSyncA" title="두 곡을 겹칠 때 · A의 속도를 B에 맞춰요. B가 재생 중이면 박자도 맞춰요. (F1)" data-action="sync" data-deck="A">SYNC</button>
+            <button type="button" class="round-btn cue-round" id="btnCueA" title="정지 후 원하는 위치에서 시작점 지정 · 그 자리에서 누르는 동안 듣기 · 재생 중 누르면 시작점으로 돌아가 정지 (F1)" data-deck="A">CUE</button>
+            <button type="button" class="round-btn play-round" id="btnPlayA" data-deck="A" aria-label="Deck A 재생">▶</button>
+          </div>
+        </div>
+
+        <!-- Optional Collapsible Sampler C (Quick Songs A by default) -->
+        <div class="sampler-deck sampler-c" id="samplerDeckC">
+          <div class="sampler-head">
+            <span class="deck-letter letter-c">C</span>
+            <span class="sampler-title" id="samplerTitleA">QUICK SONG A (왼쪽 패드 1~8)</span>
+            <span class="sampler-hint" id="samplerHintA">클릭: 즉시재생 · Shift: 대기 · 콘솔 왼쪽 SAMPLER</span>
+          </div>
+          <div class="sampler-bars" id="samplerGridA"></div>
+        </div>
+      </article>
+
+      <!-- ==================== CENTER PRO SLIM VERTICAL MIXER ==================== -->
+      <section class="center-mixer" aria-label="중앙 프로 믹서">
+        <div class="mixer-master-bar">
+          <div class="master-top-row">
+            <button type="button" class="tiny-btn" id="btnSplitCueQuick" title="헤드폰 출력 설정 열기 / 모니터 끄기">PFL</button>
+
+            <div class="master-bpm-oled">
+              <div class="master-bpm-num" id="masterBpmReadout">120.0</div>
+              <div class="master-bpm-tags">
+                <span class="m-tag master-tag" id="bmLockBadge">MASTER</span>
+                <button type="button" class="m-tag qnt-tag active" id="btnQuantize" title="박자 보정 · 효과음 패드는 항상 즉시 재생">Q</button>
+                <span class="m-tag diff-tag" id="bmBpmDiff">0.0</span>
+                <span class="m-tag harm-tag" id="bmHarmonicBadge" hidden>KEY OK</span>
+              </div>
+            </div>
+
+            <div class="master-vol-rec">
+              <input type="range" class="dj-mini-range master-mini" id="masterVolSlider" min="0" max="1.2" step="0.01" value="0.9" aria-label="마스터 볼륨" title="마스터 볼륨">
+              <button type="button" class="rec-round-btn burst-round-btn" id="btnCelebrationBurst" title="축포 발사! 쇼크웨이브 + 컨페티 + 함성 효과음 (DJ 화면 + 대기화면 TV)">축포</button>
+            </div>
+          </div>
+
+          <div class="easy-bm-compact" id="beatmatchHud">
+            <div class="beat-dots dots-a" id="beatLedsA"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+            <div class="bm-phase-track" id="bmPhaseTrack" title="중앙 녹색 영역에 바늘이 맞추어지면 완벽한 비트매칭">
+              <div class="bm-phase-target"></div>
+              <div class="bm-phase-needle" id="bmNeedle"></div>
+            </div>
+            <div class="beat-dots dots-b" id="beatLedsB"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          </div>
+          <canvas id="beatAlignStrip" class="beat-align-strip" width="240" height="20" aria-label="A/B 위상 파형 정렬"></canvas>
+          <div class="bm-coach-line" id="bmHintText">양쪽 덱에 곡을 올리면 비트·키 매칭 가이드가 작동합니다</div>
+        </div>
+
+        <!-- Dual Volume Faders + Vertical 5-Knob Columns -->
+        <div class="djuced-mixer-core">
+          <div class="outer-fader-col col-a">
+            <button type="button" class="pfl-headphone-btn" id="btnPflA" title="헤드폰 분리 출력을 설정한 뒤, A를 스피커로 내보내기 전에 미리 들어요." data-action="pfl" data-deck="A">PFL A</button>
+            <div class="fader-and-vu" id="volBoxA">
+              <div class="v-slider-slot">
+                <input type="range" class="dj-v-fader" id="volSliderA" min="0" max="1" step="0.01" value="0.85" aria-label="Deck A 볼륨">
+              </div>
+              <div class="vu-col" id="vuSegsA" aria-hidden="true"></div>
+            </div>
+            <button type="button" class="tiny-btn eq0-btn" data-eq-reset="A">EQ 0</button>
+          </div>
+
+          <div class="knob-stack-col ch-a">
+            <div class="knob-row-item" id="knobWrapA_gain">
+              <div class="rotary-knob" data-knob="A:gain" data-color="#e2e8f0" tabindex="0" role="slider" aria-label="Deck A Gain"></div>
+              <span class="k-lbl">GAIN</span>
+            </div>
+            <div class="knob-row-item" id="knobWrapA_high">
+              <div class="rotary-knob" data-knob="A:high" data-color="#ff3b5c" tabindex="0" role="slider" aria-label="Deck A High EQ"></div>
+              <div class="k-lbl-row"><span>HIGH</span><button type="button" class="k-kill" data-kill="A:high">K</button></div>
+            </div>
+            <div class="knob-row-item" id="knobWrapA_mid">
+              <div class="rotary-knob" data-knob="A:mid" data-color="#ff3b5c" tabindex="0" role="slider" aria-label="Deck A Mid EQ"></div>
+              <div class="k-lbl-row"><span>MID</span><button type="button" class="k-kill" data-kill="A:mid">K</button></div>
+            </div>
+            <div class="knob-row-item" id="knobWrapA_low">
+              <div class="rotary-knob" data-knob="A:low" data-color="#ff3b5c" tabindex="0" role="slider" aria-label="Deck A Low EQ"></div>
+              <div class="k-lbl-row"><span>LOW</span><button type="button" class="k-kill" data-kill="A:low">K</button></div>
+            </div>
+            <div class="knob-row-item" id="knobWrapA_filter">
+              <div class="rotary-knob" data-knob="A:filter" data-color="#22d3ee" tabindex="0" role="slider" aria-label="Deck A Filter"></div>
+              <div class="k-lbl-row"><span>FLT</span><button type="button" class="k-kill" data-filter-reset="A">0</button></div>
+            </div>
+          </div>
+
+          <div class="knob-stack-col ch-b">
+            <div class="knob-row-item" id="knobWrapB_gain">
+              <div class="rotary-knob" data-knob="B:gain" data-color="#e2e8f0" tabindex="0" role="slider" aria-label="Deck B Gain"></div>
+              <span class="k-lbl">GAIN</span>
+            </div>
+            <div class="knob-row-item" id="knobWrapB_high">
+              <div class="rotary-knob" data-knob="B:high" data-color="#38bdf8" tabindex="0" role="slider" aria-label="Deck B High EQ"></div>
+              <div class="k-lbl-row"><span>HIGH</span><button type="button" class="k-kill" data-kill="B:high">K</button></div>
+            </div>
+            <div class="knob-row-item" id="knobWrapB_mid">
+              <div class="rotary-knob" data-knob="B:mid" data-color="#38bdf8" tabindex="0" role="slider" aria-label="Deck B Mid EQ"></div>
+              <div class="k-lbl-row"><span>MID</span><button type="button" class="k-kill" data-kill="B:mid">K</button></div>
+            </div>
+            <div class="knob-row-item" id="knobWrapB_low">
+              <div class="rotary-knob" data-knob="B:low" data-color="#38bdf8" tabindex="0" role="slider" aria-label="Deck B Low EQ"></div>
+              <div class="k-lbl-row"><span>LOW</span><button type="button" class="k-kill" data-kill="B:low">K</button></div>
+            </div>
+            <div class="knob-row-item" id="knobWrapB_filter">
+              <div class="rotary-knob" data-knob="B:filter" data-color="#22d3ee" tabindex="0" role="slider" aria-label="Deck B Filter"></div>
+              <div class="k-lbl-row"><span>FLT</span><button type="button" class="k-kill" data-filter-reset="B">0</button></div>
+            </div>
+          </div>
+
+          <div class="outer-fader-col col-b">
+            <button type="button" class="pfl-headphone-btn" id="btnPflB" title="헤드폰 분리 출력을 설정한 뒤, B를 스피커로 내보내기 전에 미리 들어요." data-action="pfl" data-deck="B">PFL B</button>
+            <div class="fader-and-vu" id="volBoxB">
+              <div class="vu-col" id="vuSegsB" aria-hidden="true"></div>
+              <div class="v-slider-slot">
+                <input type="range" class="dj-v-fader" id="volSliderB" min="0" max="1" step="0.01" value="0.85" aria-label="Deck B 볼륨">
+              </div>
+            </div>
+            <button type="button" class="tiny-btn eq0-btn" data-eq-reset="B">EQ 0</button>
+          </div>
+        </div>
+
+        <!-- Bottom Crossfader + Pro Auto Mix Style Controls -->
+        <div class="djuced-xfader-bar" id="xfaderBox">
+          <div class="xfader-row">
+            <span class="xf-badge xf-a">A</span>
+            <input type="range" class="dj-xfader" id="xfaderSlider" min="0" max="1" step="0.005" value="0.5" aria-label="크로스페이더">
+            <span class="xf-badge xf-b">B</span>
+          </div>
+          <div class="convenience-row">
+            <button type="button" class="tiny-btn" id="btnFadeToA" title="B -> A 자동 믹싱">B-&gt;A 넘김</button>
+            <button type="button" class="tiny-btn bass-btn" id="btnBassSwap" title="A/B 저음 맞교체">저음교체</button>
+            <button type="button" class="tiny-btn" id="btnFadeToB" title="A -> B 자동 믹싱">A-&gt;B 넘김</button>
+            <select id="xfaderCurve" class="tiny-select" aria-label="커브">
+              <option value="smooth">MIX</option>
+              <option value="cut">CUT</option>
+              <option value="linear">LIN</option>
+            </select>
+          </div>
+          <div class="pro-trans-row" role="group" aria-label="원클릭 프로 전환">
+            <button type="button" class="tiny-btn pro-trans-btn" data-pro-trans="echoDrop" title="현재 덱 에코종료 + 반대 덱 하이라이트로 즉시 점프 전환 (SHIFT+SYNC A)">에코드롭</button>
+            <button type="button" class="tiny-btn pro-trans-btn" data-pro-trans="filterSweep" title="고역 필터 스윕으로 부드럽게 다음 덱 전환">필터교체</button>
+            <button type="button" class="tiny-btn pro-trans-btn" data-pro-trans="backspinHorn" title="백스핀 + 에어혼과 함께 반대 덱 즉시 전환 (SHIFT+SYNC B)">백스핀전환</button>
+          </div>
+          <div class="automix-style-row">
+            <span class="mini-tag-lbl">스타일</span>
+            <select id="selAutoMixStyle" class="tiny-select style-sel" aria-label="자동 믹싱 스타일">
+              <option value="smooth">SMOOTH (16비트 부드럽게)</option>
+              <option value="bassSwap">BASS SWAP (클럽 저음스왑)</option>
+              <option value="echoOut">ECHO OUT (에코 테일 전환)</option>
+              <option value="filterWash">FILTER WASH (필터+리버브)</option>
+              <option value="backspin">BACKSPIN (백스핀 드롭)</option>
+            </select>
+            <button type="button" class="tiny-btn panic-fx-btn" id="btnMixerStopAllFx" title="모든 효과 종료 (콘솔 REC / Esc) · 재생 중인 음악은 유지하고 모든 FX·에코·백스핀·슬로모·필터·비트·샘플·MC멘트 즉시 해제">모든 효과 종료</button>
+          </div>
+          <div class="autonext-mixer-row">
+            <button type="button" class="tiny-btn autonext-mixer-toggle" id="btnMixerAutoNext" title="현재 곡 종료 시 반대 덱(A<->B)으로 자연스럽게 자동 넘김 ON/OFF">자동넘김 OFF</button>
+            <select id="selMixerAutoNextMode" class="tiny-select" aria-label="자동넘김 방식">
+              <option value="mix">믹싱 넘김</option>
+              <option value="instant">끝나면 바로 (A&lt;-&gt;B)</option>
+            </select>
+            <button type="button" class="tiny-btn" id="btnMixerAutoNextOrder" title="순차 / 랜덤 재생 전환">순차</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT DECK B (SAPPHIRE BLUE — MIRROR) ==================== -->
+      <article class="deck-unit deck-b" id="deckPanelB" data-deck="B">
+        <!-- Row 1: FX 2 & Build-Up Bar -->
+        <div class="fx-strip">
+          <button type="button" id="fxMenuB" class="fx-unit-badge" title="덱 B FX 1~8 · 박자 및 강도 조절">FX ▾</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="B:echo" title="1 · 좌우로 튕기는 핑퐁 에코">에코</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="B:reverb" title="2 · 넓게 퍼지는 홀 리버브">리버브</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="B:flanger" title="3 · 제트 플랜저">플랜저</button>
+          <button type="button" class="fx-slot-btn" data-fx-toggle="B:gate" title="4 · 두 번씩 끊는 더블 컷 게이트">게이트</button>
+          <div class="fx-wet-box">
+            <span>강도</span>
+            <input type="range" class="dj-mini-range" id="fxWetB" min="0" max="1" step="0.02" value="0.48" aria-label="Deck B FX 강도">
+          </div>
+          <button type="button" class="fx-macro-btn buildup-btn" id="btnBuildUpB" data-buildup="B" title="누르는 동안 자동 빌드업(라이저+HPF+롤), 떼면 서브드롭!">빌드업</button>
+          <button type="button" class="fx-macro-btn" data-fx-hold="B:roll" title="7 · 누르고 있으면 1/4 -> 1/8 -> 1/16박으로 빨라지는 가속 롤">롤</button>
+          <button type="button" class="fx-macro-btn" data-fx-hold="B:brake" title="누르는 동안 바이닐 브레이크">브레이크</button>
+        </div>
+
+        <!-- Row 2: Deck B Header Strip -->
+        <div class="deck-header-bar">
+          <div class="deck-pitch-strip" id="pitchBoxB" title="Deck B 템포 피치 슬라이더">
+            <input type="range" class="dj-v-pitch" id="pitchSliderB" min="-1" max="1" step="0.002" value="0" aria-label="Deck B 템포 피치">
+          </div>
+
+          <div class="deck-bpm-col align-left">
+            <div class="bpm-big" id="wfBpmB">120.0</div>
+            <div class="pitch-row-inline">
+              <span class="pitch-val" id="jogPitchB">0.0%</span>
+              <button type="button" class="tiny-btn" data-action="pitchRange" data-deck="B" id="btnRangeB">+-8%</button>
+              <button type="button" class="tiny-btn" data-action="pitchReset" data-deck="B">0</button>
+            </div>
+          </div>
+
+
+
+          <div class="deck-time-col">
+            <div class="time-remain" id="wfRemainB">-00:00</div>
+            <div class="time-elapsed" id="wfElapsedB">00:00</div>
+          </div>
+
+          <div class="deck-meta-col align-right">
+            <div class="deck-track-title" id="wfTitleB">선곡 후 LOAD B</div>
+            <div class="deck-track-sub">
+              <label class="inline-file-btn">파일 열기<input type="file" accept="audio/*,video/mp4,video/webm,video/quicktime" data-deck-file="B" hidden></label>
+              <button type="button" class="deck-load-btn deck-load-b" id="btnDeckLoadB" title="목록에서 선택한 곡을 Deck B에 로드">B 로드</button>
+              <span class="artist-clip" id="wfArtistB">파일을 끌어 놓으세요</span>
+              <span class="video-pill" id="deckVidBadgeB" hidden>MV</span>
+              <span class="key-pill" id="deckKeyB" title="자동 분석된 음악 키 (Camelot)">--</span>
+            </div>
+          </div>
+          <div class="mini-jog-wrap" id="jogWrapB" data-jog="B" title="드래그하거나 물리 조그휠로 스크래치/피치벤드">
+            <canvas id="jogCanvasB" width="56" height="56" aria-label="Deck B 조그휠"></canvas>
+          </div>
+          <img class="deck-cover-thumb" id="wfThumbB" alt="" hidden>
+          <div class="deck-letter letter-b">B</div>
+        </div>
+
+        <!-- Row 3: Wide High-Res 3-Band RGB Waveform -->
+        <div class="deck-waveform-area">
+          <canvas id="wfOverB" class="wf-overview" width="800" height="20" aria-label="Deck B 전체 파형 (클릭 시크)"></canvas>
+          <canvas id="wfZoomB" class="wf-zoom" width="800" height="120" aria-label="Deck B 줌 파형 및 비트그리드"></canvas>
+          <div id="idleArtB" class="deck-idle-art" aria-hidden="true"></div>
+        </div>
+
+        <!-- Row 4a: Hot Cues + Loop (Mirrored) -->
+        <div class="deck-control-strip deck-strip-b">
+          <div class="hotcue-strip">
+            <span class="strip-lbl">CUE</span>
+            <div class="hc-dots" id="hotCuesB"></div>
+          </div>
+
+          <div class="loop-strip">
+            <button type="button" class="loop-io-btn" data-loop-io="B:in" title="반복 시작점 (Loop In)">IN</button>
+            <div class="loop-sizes" id="loopSizesB">
+              <button type="button" class="loop-sz" data-loop="B:0.5">1/2</button>
+              <button type="button" class="loop-sz" data-loop="B:1">1</button>
+              <button type="button" class="loop-sz" data-loop="B:2">2</button>
+              <button type="button" class="loop-sz" data-loop="B:4">4</button>
+              <button type="button" class="loop-sz" data-loop="B:8">8</button>
+            </div>
+            <button type="button" class="loop-io-btn" data-loop-io="B:out" title="반복 끝점 / 해제 (Loop Out)">OUT</button>
+          </div>
+        </div>
+
+        <!-- Row 4b: Real-Time Tune / Key Lock (Mirrored) -->
+        <div class="deck-pro-strip">
+          <div class="tune-group" role="group" aria-label="Deck B 실시간 키 조절">
+            <button type="button" class="tune-btn keysync-btn" data-keysync="B" title="Deck A 키에 자동으로 하모닉 키맞춤">키맞춤</button>
+            <button type="button" class="tune-step" data-tune="B:-1" title="반음 내리기">-</button>
+            <span class="tune-readout" id="tuneValB" data-tune-reset="B" title="클릭 시 키 초기화">0키</span>
+            <button type="button" class="tune-step" data-tune="B:1" title="반음 올리기">+</button>
+            <button type="button" class="tune-btn" id="btnKeyLockB" data-keylock="B" title="속도를 바꿔도 원곡 음정 유지">키고정</button>
+          </div>
+        </div>
+
+        <!-- Row 4c: Round Transport + Easy Controls + Advanced Popover (Mirrored) -->
+        <div class="deck-transport-bar">
+          <div class="djuced-transport">
+            <button type="button" class="round-btn play-round" id="btnPlayB" data-deck="B" aria-label="Deck B 재생">▶</button>
+            <button type="button" class="round-btn cue-round" id="btnCueB" title="정지 후 원하는 위치에서 시작점 지정 · 그 자리에서 누르는 동안 듣기 · 재생 중 누르면 시작점으로 돌아가 정지 (F1)" data-deck="B">CUE</button>
+            <button type="button" class="sync-tag-btn" id="btnSyncB" title="두 곡을 겹칠 때 · B의 속도를 A에 맞춰요. A가 재생 중이면 박자도 맞춰요. (F1)" data-action="sync" data-deck="B">SYNC</button>
+          </div>
+
+          <div class="deck-utility-mini">
+            <button type="button" class="tiny-btn easy-seek-btn" data-deck-start="B" title="곡 맨 처음(00:00)으로 즉시 이동">처음</button>
+            <button type="button" class="tiny-btn easy-seek-btn" data-sec-jump="B:-10" title="10초 뒤로 이동 (SHIFT+클릭: 30초 뒤로)">-10초</button>
+            <button type="button" class="tiny-btn easy-seek-btn" data-sec-jump="B:10" title="10초 앞으로 이동 (SHIFT+클릭: 30초 앞으로)">+10초</button>
+            <button type="button" class="tiny-btn hl-btn" data-highlight="B" title="자동 감지된 하이라이트(후렴구) 또는 CUE 1로 즉시 점프">하이라이트</button>
+            <button type="button" class="tiny-btn deck-fade-btn" data-deck-fade="B" title="이 덱만 2.5초 부드럽게 페이드아웃 후 일시정지">페이드</button>
+            <button type="button" class="tiny-btn freeze-btn" data-echo-freeze="B" title="마지막 한 마디만 무한 에코로 남기며 부드럽게 정지">에코종료</button>
+            <button type="button" class="tiny-btn spin-btn" data-backspin="B" title="턴테이블 백스핀 정지">백스핀</button>
+            <button type="button" class="tiny-btn slowmo-btn" data-slowmo="B" title="누르는 동안 0.5배속 하프타임 슬로모션, 떼면 원속도 복귀">슬로모</button>
+            <button type="button" class="tiny-btn adv-pop-btn" id="btnAdvDeckB" popovertarget="advDeckPopB" aria-expanded="false" title="고급 비트매치 (밀기/당김, TAP, GRID 1, 마디점프, 1/8·1/4 루프)">고급 ▾</button>
+          </div>
+        </div>
+
+        <!-- Optional Collapsible Sampler D (Sound Effects B) -->
+        <div class="sampler-deck sampler-d" id="samplerDeckD">
+          <div class="sampler-head">
+            <span class="deck-letter letter-d">D</span>
+            <span class="sampler-title" id="samplerTitleB">SAMPLER PAD B (오른쪽 효과음 1~8)</span>
+            <span class="sampler-hint">클릭 또는 콘솔 오른쪽 SAMPLER 패드</span>
+          </div>
+          <div class="sampler-bars" id="samplerGridB"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== LOWER HALF: PRO BROWSER + COMPACT MINI VIDEO ==================== -->
+    <section id="padGuide" aria-label="콘솔 패드 안내" hidden>
+      <div id="padGuideA" class="guide-row" hidden>
+        <div class="guide-label"><b>A</b><strong></strong><em></em></div>
+        <button type="button" aria-label="A 패드 안내 닫기" title="안내만 닫기 · 콘솔에서 다시 열기">×</button>
+      </div>
+      <div id="padGuideB" class="guide-row" hidden>
+        <div class="guide-label"><b>B</b><strong></strong><em></em></div>
+        <button type="button" aria-label="B 패드 안내 닫기" title="안내만 닫기 · 콘솔에서 다시 열기">×</button>
+      </div>
+    </section>
+    <section id="magicPanel" class="live-pads" aria-label="MAGIC 라이브 비트 및 효과음 패드" hidden>
+      <button type="button" id="padBank" aria-pressed="false" title="라이브 비트 / 효과음 4뱅크 전환 · 콘솔 SAMPLER는 항상 효과음">효과음</button>
+      <button type="button" id="padRemix" aria-pressed="false" aria-keyshortcuts="R" title="재생 중인 곡을 리믹스 · R 또는 콘솔 SHIFT + MAGIC">리믹스</button>
+      <button type="button" id="padShift" aria-pressed="false" title="비트 모드: SHIFT+1~8 끊기·벌스/훅·간단믹스·자동필인·BPM·1박필인·정지">SHIFT</button>
+      <button type="button" data-beat-pad="0" id="beatPad0" style="--pad:#ff536d"><b>1</b><span>붐뱁</span></button>
+      <button type="button" data-beat-pad="1" id="beatPad1" style="--pad:#ff8075"><b>2</b><span>트랩 808</span></button>
+      <button type="button" data-beat-pad="2" id="beatPad2" style="--pad:#ffaf65"><b>3</b><span>펑크</span></button>
+      <button type="button" data-beat-pad="3" id="beatPad3" style="--pad:#37e3ce"><b>4</b><span>하우스</span></button>
+      <button type="button" data-beat-pad="4" id="beatPad4" style="--pad:#fbd16c"><b>5</b><span>디스코</span></button>
+      <button type="button" data-beat-pad="5" id="beatPad5" style="--pad:#50c4ff"><b>6</b><span>저지클럽</span></button>
+      <button type="button" data-beat-pad="6" id="beatPad6" style="--pad:#978bff"><b>7</b><span>DnB</span></button>
+      <button type="button" data-beat-pad="7" id="beatPad7" style="--pad:#ed83ed"><b>8</b><span>빌드업</span></button>
+      <button type="button" id="padDouble" title="지금 흐르는 곡으로 1박 동안 두 번 긁기">곡 긁기</button>
+      <button type="button" id="padWiki" title="휘끼휘끼 스크래치 효과음">휘끼 ×2</button>
+      <output id="remixReadout" aria-label="리믹스 덱과 상태" hidden></output>
+      <label title="드럼과 효과음 볼륨 (0~250%)">VOL<input type="range" min="0" max="2.5" step="0.01" value="1.25" aria-label="패드 볼륨" id="padLevel"></label>
+
+      <!-- Compact Live Beat Machine Control Strip (shown in Beat mode, hidden in SFX/Remix mode) -->
+      <div class="beat-control-row" id="beatControlRow" role="group" aria-label="라이브 비트 머신 제어">
+        <div class="beat-step-strip" id="beatStepStrip" aria-label="16스텝 비트 진행 표시">
+          <span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span>
+          <span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span>
+          <span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span>
+          <span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span><span class="beat-step"></span>
+        </div>
+        <div class="beat-tempo-group">
+          <button type="button" class="magic-tool-btn beat-sync-btn active" id="btnBeatSync" title="재생 중인 덱 BPM 자동 동기화(AUTO) / 자유 템포(FREE) 전환">AUTO 90.0</button>
+          <button type="button" class="magic-tool-btn beat-step-btn" id="btnBeatBpmDown" title="BPM -1 (SHIFT+클릭: -5)">-</button>
+          <button type="button" class="magic-tool-btn beat-step-btn" id="btnBeatBpmUp" title="BPM +1 (SHIFT+클릭: +5)">+</button>
+          <button type="button" class="magic-tool-btn beat-ratio-btn" id="btnBeatRatio" title="동기화 배속 전환 (AUTO / 0.5x / 1x / 2x)">1x</button>
+        </div>
+        <div class="beat-perf-group">
+          <button type="button" class="magic-tool-btn beat-break-btn" id="btnBeatBreak" title="누르는 동안 비트 끊기(무음), 떼면 다음 박에 임팩트 드롭! (SHIFT+1)">비트 끊기</button>
+          <button type="button" class="magic-tool-btn beat-intensity-btn active" id="btnBeatIntensity" aria-pressed="true" title="훅(풀 사운드) / 벌스(담백한 랩 구간) 전환 (SHIFT+2)">훅</button>
+          <button type="button" class="magic-tool-btn beat-easymix-btn" id="btnBeatEasyMix" aria-pressed="false" title="간단믹스: 재생 중인 곡의 저음(LOW)을 자동으로 줄여 비트와 깔끔하게 겹침 (SHIFT+3)">간단믹스</button>
+          <button type="button" class="magic-tool-btn beat-autofill-btn active" id="btnBeatAutoFill" aria-pressed="true" title="4마디마다 장르별 자동 드럼 필인 + 크래시 (SHIFT+4)">자동필인</button>
+          <button type="button" class="magic-tool-btn beat-stop-btn" id="btnBeatStop" title="라이브 비트 정지 (SHIFT+8 / Esc)">정지</button>
+        </div>
+        <label class="beat-vol-wrap" title="라이브 비트 볼륨 (0~200%) · 콘솔 패드 위 다이얼로도 조절">
+          <span>비트</span>
+          <input type="range" id="beatLevel" min="0" max="2.0" step="0.01" value="1.0" aria-label="라이브 비트 볼륨">
+          <output for="beatLevel" id="beatLevelText">100%</output>
+        </label>
+      </div>
+
+      <div class="magic-subrow" id="magicSubrow" hidden>
+        <div class="soundbank-tabs" id="soundBankTabs" role="group" aria-label="사운드보드 뱅크">
+          <button type="button" class="sb-tab active" data-sb-bank="basic">기본</button>
+          <button type="button" class="sb-tab" data-sb-bank="ceremony">시상·건배</button>
+          <button type="button" class="sb-tab" data-sb-bank="variety">예능·개그</button>
+          <button type="button" class="sb-tab" data-sb-bank="custom" title="오디오 파일을 드래그해 패드 1~8에 배정">내 효과음</button>
+        </div>
+        <button type="button" class="magic-tool-btn drumroll-btn" id="padDrumroll" title="누르는 동안 두구두구 드럼롤 반복 -> 떼는 순간 팡파레+함성 폭발!">두구두구 -&gt; 팡파레</button>
+        <button type="button" class="magic-tool-btn" id="padHalftime" title="누르는 동안 0.5배속 + 저역필터 슬로모션 드롭">하프타임</button>
+        <button type="button" class="magic-tool-btn" id="padTonePlay" aria-pressed="false" title="Hot Cue 1을 8개 음계(-2..+12반음)로 멜로디 연주">톤플레이</button>
+        <button type="button" class="magic-tool-btn" id="padScratchGate" title="조그 스크래치 자동 트랜스포머 게이트 (OFF / 1/16 / 1/32 / 3연음)">게이트: OFF</button>
+        <button type="button" class="magic-tool-btn" id="padTrueSlip" aria-pressed="false" title="True Beat-Slip: 스크래치 후 떼면 지나간 박자에 딱 맞춰 복귀">트루슬립</button>
+      </div>
+    </section>
+
+    <!-- ==================== COLLAPSIBLE EVENT & MC DRAWER (7 TABS: QUIZ / ROULETTE / PARTY / CUESHEET / BATTLE / VJ / GUEST) ==================== -->
+    <section id="eventDrawer" class="event-drawer" aria-label="행사 및 MC 진행 도구" hidden>
+      <div class="event-drawer-head">
+        <div class="event-tabs" role="tablist">
+          <button type="button" class="ev-tab active" data-ev-tab="evPaneQuiz" role="tab" aria-selected="true">노래맞추기</button>
+          <button type="button" class="ev-tab" data-ev-tab="evPaneRoulette" role="tab" aria-selected="false">조그 룰렛</button>
+          <button type="button" class="ev-tab" data-ev-tab="evPaneParty" role="tab" aria-selected="false">점수판·폭탄</button>
+          <button type="button" class="ev-tab" data-ev-tab="evPaneCuesheet" role="tab" aria-selected="false">큐시트</button>
+          <button type="button" class="ev-tab" data-ev-tab="evPaneBattle" role="tab" aria-selected="false">댄스배틀</button>
+          <button type="button" class="ev-tab" data-ev-tab="evPaneVj" role="tab" aria-selected="false">대기화면/QR</button>
+          <button type="button" class="ev-tab" data-ev-tab="evPaneGuest" role="tab" aria-selected="false">신청곡 <span class="ev-badge" id="guestReqCount">0</span></button>
+        </div>
+        <div class="event-head-actions">
+          <button type="button" class="dock-mini-btn" id="btnEventSetlist" title="오늘 및 이전 행사 재생 셋리스트 기록 열기">셋리스트 기록</button>
+          <button type="button" class="dock-mini-btn" id="btnCloseEventDrawer" title="행사 모드 닫기 (E)">닫기</button>
+        </div>
+      </div>
+      <div class="event-drawer-body">
+        <div class="ev-pane active" id="evPaneQuiz">
+          <div class="ev-inline-bar">
+            <button type="button" class="hdr-mini-btn primary-hdr-btn" id="btnQuizToggle" aria-pressed="false">노래맞추기 시작</button>
+            <span class="ev-hint" id="quizPaneHint">시작하면 대기화면 TV의 곡 제목이 자동 차단되고 랜덤 출제 · 1/3/5초 듣기 · 딩동댕/땡 · 정답 공개가 열립니다.</span>
+          </div>
+          <div id="quizBarHost"></div>
+        </div>
+        <div class="ev-pane" id="evPaneRoulette"><div id="rouletteHost"></div></div>
+        <div class="ev-pane" id="evPaneParty">
+          <div class="party-split-grid">
+            <div id="scoreboardHost" class="party-split-card"></div>
+            <div id="timeBombHost" class="party-split-card"></div>
+          </div>
+        </div>
+        <div class="ev-pane" id="evPaneCuesheet"><div id="cuesheetHost" class="cuesheet-host"></div></div>
+        <div class="ev-pane" id="evPaneBattle"><div id="battleBarHost"></div></div>
+        <div class="ev-pane" id="evPaneVj">
+          <div class="vj-brand-credit-bar">
+            <label class="toggle-row"><input type="checkbox" id="chkVjBrandCredit" checked><span>대기화면 TV 하단 아이디어팩토리 크레딧 표시</span></label>
+          </div>
+          <div id="vjControlsHost"></div>
+        </div>
+        <div class="ev-pane" id="evPaneGuest"><div id="guestQueueHost" class="guest-queue-host"></div></div>
+      </div>
+    </section>
+    <section class="djuced-browser" aria-label="PC 폴더 탐색기 및 유튜브 라이브러리">
+      <aside class="source-rail" aria-label="라이브러리 소스 전환">
+        <button type="button" class="rail-btn active" data-dock-tab="tabLocal" title="PC 폴더 탐색기">폴더</button>
+        <button type="button" class="rail-btn" data-dock-tab="tabYouTubeWeb" id="btnYouTubeWeb" title="앱 안에서 YouTube 열기" hidden>유튜브</button>
+        <button type="button" class="rail-btn" data-dock-tab="tabOnline" title="유튜브 영상/음원 검색">유튜브</button>
+        <button type="button" class="rail-btn" data-dock-tab="tabCached" title="저장된 유튜브 보관함">보관함</button>
+        <button type="button" class="rail-btn" id="btnRailAddFolder" title="PC 음악 폴더 즐겨찾기 추가">추가</button>
+      </aside>
+
+      <!-- Left Column: FOLDERS + Compact Mini VDJ Video Monitor (Zero height stolen from Track List!) -->
+      <div class="left-browser-col">
+        <div class="folders-pane" id="folderSidebar">
+          <div class="pane-header-bar folders-hdr-bar">
+            <span class="pane-focus-title">FOLDERS</span>
+            <span class="focus-active-tag" id="folderFocusTag" hidden>노브 제어</span>
+            <button type="button" class="hdr-mini-btn" id="btnFolderUp" title="상위 폴더로 · 노브 0.4초 누르기 또는 Shift+LOAD A">상위</button>
+            <button type="button" class="hdr-mini-btn" id="btnPinCurrentFolder" title="현재 폴더 즐겨찾기 고정" hidden>고정</button>
+          </div>
+          <div class="folder-filter-row">
+            <input type="search" id="folderFilterInput" class="folder-filter-input" placeholder="폴더 찾기" aria-label="폴더 빠른 찾기">
+            <button type="button" class="hdr-mini-btn folder-mode-toggle" id="btnToggleFocusMode" title="노브 제어 영역을 탐색기(FOLDERS)와 노래 목록(TRACKS) 사이에서 전환">곡목록</button>
+          </div>
+          <div class="folders-scroll" id="foldersScrollBox">
+            <div class="folder-sec-lbl" id="recentFoldersLbl" hidden>최근 열어본 폴더</div>
+            <div class="folder-tree-list" id="folderRecentList"></div>
+            <div class="folder-sec-lbl">라이브러리 / 즐겨찾기</div>
+            <div class="folder-tree-list" id="folderPinnedList"></div>
+            <div class="folder-sec-lbl">현재 폴더 하위</div>
+            <div class="folder-tree-list" id="folderSubList"></div>
+            <div class="folder-sec-lbl">PC 드라이브 (Explorer)</div>
+            <div class="folder-tree-list" id="folderDriveList"></div>
+          </div>
+        </div>
+
+        <!-- Compact Mini Video Monitor (Small in DJ screen, controls Live YouTube + Deck MV!) -->
+        <section class="mini-vdj-dock" id="vdjStage" aria-label="미니 영상 모니터 및 대기화면 송출">
+          <div class="mini-vdj-bar">
+            <span class="mini-vdj-title" id="miniVdjLabel">미니 영상</span>
+            <button type="button" class="mini-vdj-btn yt-mini-ctrl" id="btnMiniYtPlay" title="유튜브 라이브 재생/일시정지" hidden>▶</button>
+            <button type="button" class="mini-vdj-btn yt-mini-ctrl" id="btnMiniYtNext" title="유튜브 다음 곡" hidden>&gt;&gt;</button>
+            <select id="selVdjFx" class="mini-vdj-sel" aria-label="영상 전환 효과">
+              <option value="fade">FADE</option>
+              <option value="wipe">WIPE</option>
+              <option value="zoom">ZOOM</option>
+            </select>
+            <button type="button" class="mini-vdj-btn standby-btn" id="btnVdjPopout" title="대기 중 TV/외부 모니터 송출용 큰 대기화면 팝아웃">대기화면</button>
+            <button type="button" class="mini-vdj-btn" id="btnVdjFullscreen" title="전체화면">확대</button>
+            <button type="button" class="mini-vdj-btn" id="btnVdjClose" title="미니 영상 숨기기">X</button>
+          </div>
+          <div class="vdj-mix-viewport mini-vdj-viewport" id="vdjMixViewport">
+            <video id="videoMixA" class="vdj-mix-layer" muted playsinline preload="metadata"></video>
+            <video id="videoMixB" class="vdj-mix-layer" muted playsinline preload="metadata"></video>
+            <video id="ytLiveVideo" class="vdj-mix-layer yt-live-layer" muted playsinline preload="auto" hidden></video>
+            <div class="vdj-empty mini-vdj-empty" id="vdjEmptyMaster">유튜브 바로재생 / MP4 재생 시 여기에 작게 표시됩니다</div>
+          </div>
+          <div class="mini-yt-strip" id="miniYtStrip" hidden>
+            <span class="mini-yt-name" id="miniYtTitle">유튜브 대기 중</span>
+            <input type="range" class="mini-yt-vol" id="miniYtVol" min="0" max="1" step="0.02" value="0.85" title="유튜브 볼륨" aria-label="유튜브 미니 볼륨">
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 1: HUGE FULL-HEIGHT TRACK TABLE -->
+      <div class="browser-panel active" id="tabLocal">
+        <div class="tracks-pane">
+          <div class="pane-header-bar tracks-top-bar">
+            <div class="breadcrumb-bar" id="folderBreadcrumbs">전체 스캔 음악</div>
+
+            <!-- Smart Browse Knob Focus & Push Mode Control -->
+            <div class="knob-target-group" title="중앙 BROWSE 노브와 덱 선택">
+              <button type="button" class="hdr-mini-btn focus-pill" id="btnBrowseFocus" title="클릭하면 좌우 전환 · BROWSE로 폴더를 열거나 곡에서 왼쪽으로 돌아갑니다.">노브: 노래</button>
+              <button type="button" class="knob-target-pill target-a" id="btnBrowseTarget">대상: A</button>
+              <button type="button" class="hdr-mini-btn active" id="btnAutoAlternate" title="곡 로드 시 A/B 자동 교대">교대</button>
+            </div>
+
+            <div class="preview-strip" id="previewStrip">
+              <button type="button" class="hdr-mini-btn preview-play-btn" id="btnPreviewToggle" title="선택곡 미리듣기 (V)">미리듣기</button>
+              <span class="preview-title" id="previewTitle">곡 옆 [▶] / V로 미리듣기</span>
+              <input type="range" class="dj-mini-range preview-seek" id="previewSeek" min="0" max="100" step="0.5" value="0" aria-label="미리듣기 위치">
+              <span class="preview-time" id="previewTime">00:00</span>
+            </div>
+
+            <div class="tracks-search-group">
+              <button type="button" class="hdr-mini-btn harmonic-match-btn" id="btnHarmonicMatch" aria-pressed="false" title="현재 마스터 덱과 BPM(+-6%) 및 Camelot 키가 어울리는 곡 강조">어울리는 곡</button>
+              <button type="button" class="hdr-mini-btn" id="btnAddCuesheet" title="선택한 곡을 행사 큐시트에 담기">+큐시트</button>
+              <button type="button" class="hdr-mini-btn" id="btnResetPlayed" title="이미 재생한 곡 표시 초기화" hidden>기록 초기화</button>
+              <span class="browse-rescue-pill" id="browseFilterPill">노브보정 ON (0)</span>
+              <span class="online-progress-pill" id="onlineProgressPill" hidden>로드 중...</span>
+              <input type="search" id="libSearch" class="dj-search-input" placeholder="제목 또는 아티스트" aria-label="트랙 검색">
+              <button type="button" class="hdr-mini-btn load-a-btn" id="btnLoadSelectedA" title="선택한 곡을 덱 A에 로드">→ A</button>
+              <button type="button" class="hdr-mini-btn load-b-btn" id="btnLoadSelectedB" title="선택한 곡을 덱 B에 로드">→ B</button>
+              <label class="hdr-mini-btn file-label-inline">+파일<input type="file" id="libUploadInput" accept="audio/*,video/mp4,video/webm" multiple hidden></label>
+              <button type="button" class="hdr-mini-btn" id="btnRescanLib">갱신</button>
+              <button type="button" class="hdr-mini-btn expand-lib-btn" id="btnExpandBrowser" title="덱을 접고 폴더·곡 목록을 크게 보기 (단축키 B)">목록 크게</button>
+            </div>
+          </div>
+
+          <!-- Compact 1-Row Quick-Song Hotkeys Bar (1..8) -->
+          <div class="quick-track-bar" id="quickTrackBar" role="group" aria-label="퀵송 단축 재생 1~8">
+            <button type="button" class="hdr-mini-btn quick-bar-badge" id="btnQuickBarToggle" title="콘솔 왼쪽(A) SAMPLER 1~8 = 퀵송 · 오른쪽(B) SAMPLER 1~8 = 효과음 · 키보드 1~8(비트 OFF) · Alt+1~8 · F2~F9 즉시 재생 · Shift 대기 로드 · 곡 드래그 등록 · 우클릭 시작점/이름 편집">퀵송</button>
+            <button type="button" class="hdr-mini-btn quick-deck-pill" id="btnQuickDeckTarget" data-target="A" title="퀵송 재생 덱: A고정 (클릭 시 B고정 -> 교대 순환 · 왼쪽 PLAY/PAUSE로 즉시 정지)">A고정</button>
+            <div class="quick-slots-grid" id="quickSlotsGrid">
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot0" data-quick-slot="0"><b>1</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot1" data-quick-slot="1"><b>2</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot2" data-quick-slot="2"><b>3</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot3" data-quick-slot="3"><b>4</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot4" data-quick-slot="4"><b>5</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot5" data-quick-slot="5"><b>6</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot6" data-quick-slot="6"><b>7</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+              <button type="button" class="quick-slot-btn is-empty" id="quickSlot7" data-quick-slot="7"><b>8</b><span class="qs-label">빈 슬롯</span><span class="qs-cue" hidden></span></button>
+            </div>
+            <button type="button" class="hdr-mini-btn toast-popup-btn" id="btnOpenToastPopup" title="건배사·파티 바로재생 팝업 열기/닫기 (단축키 G 또는 `)">건배사 (G)</button>
+            <button type="button" class="hdr-mini-btn quick-mgr-btn" id="btnOpenQuickManager" title="퀵송 1~8 언제든 편집·배정·시작점 설정">설정</button>
+          </div>
+
+          <!-- Compact Mood Tag Quick Filter & Setlist History Bar -->
+          <div class="mood-tag-bar" id="moodTagBar" role="group" aria-label="분위기 태그 빠른 필터">
+            <div class="mood-tag-chips" id="moodTagChips">
+              <button type="button" class="mood-chip active" data-mood-tag="">전체</button>
+              <button type="button" class="mood-chip" data-mood-tag="입장">#입장</button>
+              <button type="button" class="mood-chip" data-mood-tag="시상">#시상</button>
+              <button type="button" class="mood-chip" data-mood-tag="건배">#건배</button>
+              <button type="button" class="mood-chip" data-mood-tag="신남">#신남</button>
+              <button type="button" class="mood-chip" data-mood-tag="떼창">#떼창</button>
+              <button type="button" class="mood-chip" data-mood-tag="감동">#감동</button>
+            </div>
+            <div class="mood-tag-actions">
+              <button type="button" class="hdr-mini-btn" id="btnTrackTagPop" popovertarget="trackTagPopover" title="선택한 곡에 분위기 태그(#입장/#신남 등) 붙이기">+태그</button>
+              <button type="button" class="hdr-mini-btn" id="btnOpenSetlist" title="오늘/이전 행사에서 재생한 셋리스트 기록 보기 및 저장">셋리스트</button>
+            </div>
+          </div>
+
+          <div class="library-list-wrap" id="libraryListWrap" tabindex="0" role="region" aria-label="트랙 목록">
+            <table class="dj-track-table">
+              <thead>
+                <tr>
+                  <th style="width:34px;">청취</th>
+                  <th>TITLE</th>
+                  <th style="width:140px;">ARTIST</th>
+                  <th style="width:58px;">BPM</th>
+                  <th style="width:64px;">KEY</th>
+                  <th style="width:54px;">길이</th>
+                  <th style="width:94px;">FORMAT</th>
+                  <th style="width:138px;">LOAD</th>
+                </tr>
+              </thead>
+              <tbody id="libraryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="browser-panel browser-col" id="tabYouTubeWeb">
+        <div class="web-transport">
+          <strong>YouTube</strong>
+          <button type="button" id="webBack" data-youtube-command="back" title="뒤로" disabled>←</button>
+          <button type="button" id="webForward" data-youtube-command="forward" title="앞으로" disabled>→</button>
+          <button type="button" data-youtube-command="home">홈</button>
+          <button type="button" id="webReload" data-youtube-command="reload" title="유튜브 새로고침">↻</button>
+          <button type="button" id="webToggle" data-youtube-command="toggle">▶ 재생</button>
+          <span id="webInfo" role="status">유튜브 연결 중…</span>
+          <button type="button" id="webExternal" data-youtube-command="external" title="앱 내 로그인이 안 될 때 기본 브라우저에서 유튜브 열기 · 현재 앱과 계정 정보는 공유되지 않습니다">내 브라우저 ↗</button>
+          <button type="button" id="webClose" title="유튜브 닫고 폴더로 돌아가기">닫기 ×</button>
+        </div>
+        <div id="youtubeViewport">
+          <div id="webEmpty"><span id="webMessage"></span><button type="button" class="hdr-mini-btn" id="webOpen">유튜브 열기</button></div>
+        </div>
+      </div>
+      <!-- TAB 2: YOUTUBE / SOUNDCLOUD LIVE PLAYER + SEARCH -->
+      <div class="browser-panel browser-col" id="tabOnline">
+        <form class="pane-header-bar online-top-bar" id="onlineSearchForm">
+          <span class="online-hdr-badge">YOUTUBE LIVE</span>
+          <select id="onlineSourceSel" class="tiny-select" aria-label="온라인 소스">
+            <option value="youtube">YouTube</option>
+            <option value="soundcloud">SoundCloud</option>
+          </select>
+          <label class="online-video-chk" title="체크 시 덱 로드 시에도 480p 영상을 함께 받습니다">
+            <input type="checkbox" id="chkYoutubeVideo" checked>
+            <span>영상 포함</span>
+          </label>
+          <input type="search" id="onlineSearchInput" class="dj-search-input online-q" placeholder="유튜브 제목 검색 또는 영상·재생목록 링크 붙여넣기..." aria-label="유튜브 검색">
+          <button type="submit" class="hdr-mini-btn primary-hdr-btn" id="btnOnlineSearch">검색</button>
+          <button type="button" class="hdr-mini-btn m-yt-app-btn" id="btnStudioOpenYtApp" hidden>유튜브 앱</button>
+          <button type="button" class="hdr-mini-btn playlist-import-btn" id="btnImportPlaylist" title="유튜브 재생목록(list=...) 링크의 곡을 최대 40곡 한꺼번에 불러오기">재생목록 불러오기</button>
+          <button type="button" class="hdr-mini-btn yt-play-now-btn" id="btnDirectLivePlay" title="입력한 주소의 스트림 연결">URL 바로재생</button>
+          <button type="button" class="knob-target-pill target-a" id="btnBrowseTargetOnline">노브 대상: DECK A</button>
+          <button type="button" class="hdr-mini-btn load-a-btn" id="btnDirectUrlA">덱A</button>
+          <button type="button" class="hdr-mini-btn load-b-btn" id="btnDirectUrlB">덱B</button>
+        </form>
+
+        <div class="m-yt-chips studio-yt-chips" id="studioYtQuickChips" role="group" aria-label="스튜디오 유튜브 빠른 검색" hidden>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="행사 오프닝 BGM">행사 오프닝 BGM</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="시상식 팡파레 BGM">시상식 팡파레 BGM</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="신나는 파티 댄스">신나는 파티 댄스</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="노래방 인기곡">노래방 인기곡</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="잔잔한 라운지 BGM">잔잔한 라운지 BGM</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="TJ 노래방">TJ 노래방</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="금영 노래방">금영 노래방</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="최신 인기가요">최신 인기가요</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="트로트 메들리">트로트 메들리</button>
+          <button type="button" class="hdr-mini-btn m-yt-chip" data-studio-yt-chip="행사 대기 BGM">행사 대기 BGM</button>
+        </div>
+
+        <!-- Controllable Live YouTube Player Bar (Instant Streaming, Seek, Speed, Volume, Auto-Duck, Queue!) -->
+        <div class="yt-live-bar" id="ytLiveBar">
+          <div class="yt-live-transport">
+            <button type="button" class="hdr-mini-btn" id="btnYtPrev" title="이전 유튜브 곡">&lt;&lt;</button>
+            <button type="button" class="hdr-mini-btn yt-play-now-btn" id="btnYtPlayPause" title="재생 / 일시정지">▶ 재생</button>
+            <button type="button" class="hdr-mini-btn" id="btnYtBack15" title="15초 뒤로">-15s</button>
+            <button type="button" class="hdr-mini-btn" id="btnYtFwd15" title="15초 앞으로">+15s</button>
+            <button type="button" class="hdr-mini-btn" id="btnYtNext" title="다음 유튜브 곡">&gt;&gt;</button>
+          </div>
+
+          <div class="yt-live-center">
+            <div class="yt-live-meta-row">
+              <span class="yt-live-status-dot" id="ytLiveDot"></span>
+              <span class="yt-live-title" id="ytLiveTitle">아래 검색 결과에서 [▶ 바로재생]을 누르면 다운로드 대기 없이 즉시 재생됩니다</span>
+              <span class="yt-live-time" id="ytLiveTime">00:00 / 00:00</span>
+            </div>
+            <input type="range" class="yt-live-seek" id="ytLiveSeek" min="0" max="1000" step="1" value="0" aria-label="유튜브 재생 위치">
+          </div>
+
+          <div class="yt-live-right">
+            <span class="mini-tag-lbl">VOL</span>
+            <input type="range" class="dj-mini-range" id="ytLiveVol" min="0" max="1" step="0.02" value="0.85" aria-label="유튜브 볼륨">
+            <select id="selYtSpeed" class="tiny-select" title="유튜브 재생 속도" aria-label="유튜브 속도">
+              <option value="0.85">0.85x</option>
+              <option value="0.95">0.95x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.05">1.05x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.25">1.25x</option>
+            </select>
+            <button type="button" class="hdr-mini-btn active" id="btnYtAutoDuck" title="DJ 덱 A/B 재생 시 유튜브 음악을 부드럽게 페이드아웃합니다">DJ시 자동페이드</button>
+            <button type="button" class="hdr-mini-btn active" id="btnYtAutoNext" title="곡이 끝나면 아래 유튜브 목록 다음 곡을 자동 연속 재생합니다">연속재생</button>
+            <button type="button" class="hdr-mini-btn standby-btn" id="btnYtStandby" title="대기화면 창으로 유튜브 영상 송출">대기화면</button>
+            <button type="button" class="hdr-mini-btn load-a-btn" id="btnYtToA" title="현재 유튜브 곡을 Deck A로 정식 로드">-&gt;A</button>
+            <button type="button" class="hdr-mini-btn load-b-btn" id="btnYtToB" title="현재 유튜브 곡을 Deck B로 정식 로드">-&gt;B</button>
+          </div>
+        </div>
+
+        <div class="studio-online-body" id="studioOnlineBody">
+          <div class="online-results-list" id="onlineResultsList">
+            <div class="empty-msg">유튜브에서 노래·플레이리스트·뮤직비디오를 검색해 [▶ 바로재생]으로 대기 중 즉시 재생하거나, [A]/[B]로 DJ 덱에 올려 믹싱하세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CACHED ONLINE LIBRARY -->
+      <div class="browser-panel browser-col" id="tabCached">
+        <div class="pane-header-bar">
+          <span>유튜브 / MV 보관함 <strong id="cachedCount">(0)</strong> — 노브로 선택 후 누르면 즉시 로드</span>
+        </div>
+        <div class="online-results-list" id="cachedOnlineList">
+          <div class="empty-msg">한 번 불러온 유튜브 영상·음원이 여기에 자동 보관됩니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Virtual Hercules Universal DJ Mirror HUD (Hotkey H) -->
+    <section id="consoleHudHost" class="console-hud-host" aria-label="가상 콘솔 LED 미러 HUD" hidden></section>
+  </main>
+
+  <!-- =====================================================================
+       MOBILE / PHONE VIEW (iPhone & Android — Remote & Solo)
+       ===================================================================== -->
+  <main class="mobile-workspace" id="mobileView">
+    <section class="m-deck-banner">
+      <div class="m-deck-card m-a">
+        <div class="m-deck-top">
+          <span class="deck-letter letter-a small-ltr">A</span>
+          <span class="m-track-name" id="mTitleA">트랙 없음</span>
+          <span class="m-bpm" id="mBpmA" title="탭하면 원래 속도로 복귀">120.0</span>
+        </div>
+        <div class="m-progress-bar" data-m-seek="A"><div class="m-progress-fill fill-a" id="mProgA"></div></div>
+        <div class="m-quick-btns">
+          <button type="button" class="m-btn m-play-btn m-play-a" data-m-cmd="playPause" data-deck="A" id="mPlayA">PLAY</button>
+          <button type="button" class="m-btn m-load-deck-btn load-a-btn" id="mBtnLoadDeckA" data-m-load-deck="A">A 로드</button>
+          <button type="button" class="m-btn" data-m-cmd="cue" data-deck="A">CUE</button>
+          <button type="button" class="m-btn" data-m-cmd="sync" data-deck="A" id="mSyncA" aria-pressed="false">SYNC</button>
+        </div>
+      </div>
+
+      <div class="m-deck-card m-b">
+        <div class="m-deck-top">
+          <span class="deck-letter letter-b small-ltr">B</span>
+          <span class="m-track-name" id="mTitleB">트랙 없음</span>
+          <span class="m-bpm" id="mBpmB" title="탭하면 원래 속도로 복귀">120.0</span>
+        </div>
+        <div class="m-progress-bar" data-m-seek="B"><div class="m-progress-fill fill-b" id="mProgB"></div></div>
+        <div class="m-quick-btns">
+          <button type="button" class="m-btn m-play-btn m-play-b" data-m-cmd="playPause" data-deck="B" id="mPlayB">PLAY</button>
+          <button type="button" class="m-btn m-load-deck-btn load-b-btn" id="mBtnLoadDeckB" data-m-load-deck="B">B 로드</button>
+          <button type="button" class="m-btn" data-m-cmd="cue" data-deck="B">CUE</button>
+          <button type="button" class="m-btn" data-m-cmd="sync" data-deck="B" id="mSyncB" aria-pressed="false">SYNC</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-instant-sfx" id="mInstantSfxBar" aria-label="즉시 효과음 패드">
+      <button type="button" class="m-sfx-btn sfx-airhorn" data-m-sfx-bank="basic" data-m-sfx-idx="0">뿜뿜뿜</button>
+      <button type="button" class="m-sfx-btn sfx-applause" data-m-sfx-bank="basic" data-m-sfx-idx="1">박수</button>
+      <button type="button" class="m-sfx-btn sfx-crowd" data-m-sfx-bank="basic" data-m-sfx-idx="2">함성</button>
+      <button type="button" class="m-sfx-btn sfx-drumroll" data-m-sfx-bank="ceremony" data-m-sfx-idx="1">두구두구</button>
+      <button type="button" class="m-sfx-btn sfx-tada" data-m-sfx-bank="variety" data-m-sfx-idx="7">짜잔!</button>
+      <button type="button" class="m-sfx-btn sfx-ding" data-m-sfx-bank="variety" data-m-sfx-idx="0">딩동댕</button>
+      <button type="button" class="m-sfx-btn sfx-buzz" data-m-sfx-bank="variety" data-m-sfx-idx="1">땡!</button>
+      <button type="button" class="m-sfx-btn sfx-stop" data-m-sfx-stop="1">효과끄기</button>
+    </section>
+
+    <div class="m-bm-strip" id="mBmStrip">비트매칭 대기 중</div>
+
+    <section class="m-tab-panel active" id="mPanelBrowse">
+      <div class="m-search-row">
+        <input type="search" id="mSearchInput" placeholder="곡 제목 / 아티스트 / 파일 검색..." aria-label="모바일 트랙 검색">
+        <label class="m-upload-btn" id="mUploadLabel">PC 업로드<input type="file" id="mFileInput" accept="audio/*" multiple hidden></label>
+        <button type="button" class="m-sfx-vol-trigger" id="btnMobSfxPopup" title="효과음 패드 &amp; 볼륨 조절 팝업 열기" hidden>볼륨 125%</button>
+        <button type="button" class="m-toast-trigger" id="btnMobToastPopup" title="건배사·파티 바로재생 팝업 열기" hidden>건배사</button>
+      </div>
+      <div class="m-folder-bar" id="mFolderBar"></div>
+      <div class="m-folder-subbar" id="mFolderSubbar" hidden></div>
+      <div class="m-quick-slots" id="mQuickSlots" role="group" aria-label="모바일 퀵송 1~8"></div>
+      <div class="m-mode-hint" id="mModeHint">PC 원격 제어 모드: 폴더를 골라 미리듣기하거나 PC 덱에 즉시 로드하세요.</div>
+      <div class="m-track-list" id="mTrackList"></div>
+    </section>
+
+    <section class="m-tab-panel" id="mPanelYoutube">
+      <form class="m-search-row" id="mOnlineSearchForm">
+        <input type="search" id="mOnlineInput" placeholder="유튜브 곡 검색 또는 링크 붙여넣기..." aria-label="모바일 유튜브 검색">
+        <button type="submit" class="m-upload-btn" id="mOnlineBtn">검색</button>
+        <button type="button" class="m-yt-app-btn" id="mBtnOpenYtApp" hidden>유튜브 앱</button>
+      </form>
+      <div class="m-yt-chips" id="mYtQuickChips" role="group" aria-label="유튜브 빠른 검색" hidden>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="행사 오프닝 BGM">행사 오프닝 BGM</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="시상식 팡파레 BGM">시상식 팡파레 BGM</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="신나는 파티 댄스">신나는 파티 댄스</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="노래방 인기곡">노래방 인기곡</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="잔잔한 라운지 BGM">잔잔한 라운지 BGM</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="TJ 노래방">TJ 노래방</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="금영 노래방">금영 노래방</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="최신 인기가요">최신 인기가요</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="트로트 메들리">트로트 메들리</button>
+        <button type="button" class="m-folder-chip m-yt-chip" data-yt-chip="행사 대기 BGM">행사 대기 BGM</button>
+      </div>
+      <div class="m-mode-hint" id="mOnlineStatus">유튜브에서 검색해 A/B 버튼을 누르면 PC에서 영상·음원이 함께 로드됩니다.</div>
+      <div class="m-track-list" id="mOnlineList"></div>
+    </section>
+
+    <section class="m-tab-panel" id="mPanelMixer">
+      <div class="m-xfader-card">
+        <div class="m-xfader-head">
+          <span class="xf-a">DECK A</span>
+          <button type="button" class="top-pill" id="mBtnBassSwap">저음 교체</button>
+          <button type="button" class="top-pill" id="mBtnAutoMix">AUTO MIX</button>
+          <span class="xf-b">DECK B</span>
+        </div>
+        <input type="range" class="dj-xfader m-big-xfader" id="mXfader" min="0" max="1" step="0.005" value="0.5" aria-label="모바일 크로스페이더">
+      </div>
+      <div class="m-eq-auto-bar" id="mEqAutoBar" role="group" aria-label="EQ 자동 내림 및 FX 팝업">
+        <button type="button" class="m-eq-auto-btn is-down" data-m-eq-sweep="allDown">전체 EQ 자동내림</button>
+        <button type="button" class="m-eq-auto-btn is-low" data-m-eq-sweep="lowDown">로우 자동내림</button>
+        <button type="button" class="m-eq-auto-btn is-restore" data-m-eq-sweep="restore">원위치</button>
+        <button type="button" class="m-eq-auto-btn" id="mBtnEqResetNow">EQ 0</button>
+        <button type="button" class="m-eq-auto-btn is-fxeq" id="mBtnOpenFxEqFromMixer">FX/EQ 팝업</button>
+      </div>
+      <div class="m-eq-grid">
+        <div class="m-ch-card m-a">
+          <h3>DECK A</h3>
+          <label class="m-slider-row"><span>VOL</span><input type="range" id="mVolA" min="0" max="1" step="0.01" value="0.85"></label>
+          <label class="m-slider-row"><span>HIGH</span><input type="range" id="mHighA" min="-1" max="1" step="0.02" value="0"></label>
+          <label class="m-slider-row"><span>MID</span><input type="range" id="mMidA" min="-1" max="1" step="0.02" value="0"></label>
+          <label class="m-slider-row"><span>LOW</span><input type="range" id="mLowA" min="-1" max="1" step="0.02" value="0"></label>
+          <label class="m-slider-row"><span>FLT</span><input type="range" id="mFilterA" min="-1" max="1" step="0.02" value="0"></label>
+        </div>
+        <div class="m-ch-card m-b">
+          <h3>DECK B</h3>
+          <label class="m-slider-row"><span>VOL</span><input type="range" id="mVolB" min="0" max="1" step="0.01" value="0.85"></label>
+          <label class="m-slider-row"><span>HIGH</span><input type="range" id="mHighB" min="-1" max="1" step="0.02" value="0"></label>
+          <label class="m-slider-row"><span>MID</span><input type="range" id="mMidB" min="-1" max="1" step="0.02" value="0"></label>
+          <label class="m-slider-row"><span>LOW</span><input type="range" id="mLowB" min="-1" max="1" step="0.02" value="0"></label>
+          <label class="m-slider-row"><span>FLT</span><input type="range" id="mFilterB" min="-1" max="1" step="0.02" value="0"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-tab-panel" id="mPanelFx">
+      <div class="m-fx-deck-pick">
+        <button type="button" class="m-deck-sel active" data-m-fx-deck="A">DECK A 제어</button>
+        <button type="button" class="m-deck-sel" data-m-fx-deck="B">DECK B 제어</button>
+        <button type="button" class="m-deck-sel" id="mBtnXyLatch" aria-pressed="false" title="꺼짐: 손을 떼면 자동 원복 / 켜짐: 위치 고정">고정 OFF</button>
+        <button type="button" class="m-deck-sel" id="mBtnGyroFx" aria-pressed="false" title="핸드폰 좌우 기울기=필터, 들어올림=FX WET">기울기 FX</button>
+        <button type="button" class="m-deck-sel m-fxeq-open-btn" id="mBtnOpenFxEqFromFx">FX/EQ 팝업</button>
+      </div>
+      <div class="xy-pad-wrap">
+        <div class="xy-pad" id="xyFxPad" aria-label="XY 터치 이펙트 패드">
+          <div class="xy-crosshair-x" id="xyLineX"></div>
+          <div class="xy-crosshair-y" id="xyLineY"></div>
+          <div class="xy-dot" id="xyDot"></div>
+          <span class="xy-label-top">FX WET MAX</span>
+          <span class="xy-label-left">LPF</span>
+          <span class="xy-label-right">HPF</span>
+          <span class="xy-label-bottom">DRY / OFF</span>
+        </div>
+        <div class="m-fx-toggles">
+          <button type="button" class="m-fx-btn" data-m-fx="echo">ECHO</button>
+          <button type="button" class="m-fx-btn" data-m-fx="reverb">REVERB</button>
+          <button type="button" class="m-fx-btn" data-m-fx="flanger">FLANGER</button>
+          <button type="button" class="m-fx-btn" data-m-fx="gate">GATE</button>
+        </div>
+      </div>
+      <div class="m-pads-group">
+        <h3>HOT CUE / LOOP / SAMPLER</h3>
+        <div class="m-pad-grid" id="mHotCueGrid"></div>
+        <div class="m-pad-grid" id="mLoopGrid"></div>
+        <div class="m-pad-grid" id="mSamplerGrid"></div>
+      </div>
+    </section>
+
+    <section class="m-tab-panel" id="mPanelMc">
+      <div class="m-mc-grid">
+        <button type="button" class="m-mc-btn mc-play" id="mMcPlayPause">PLAY / PAUSE<span>전체 재생·일시정지</span></button>
+        <button type="button" class="m-mc-btn mc-talk" id="mMcTalkover" aria-pressed="false">MC 멘트 (-14dB)<span>BGM 덕킹 토글</span></button>
+        <button type="button" class="m-mc-btn mc-fade" id="mMcSmoothFade">부드러운 종료<span>2.5초 페이드아웃</span></button>
+        <button type="button" class="m-mc-btn mc-next" id="mMcNextMix">다음 곡 믹싱<span>자동 전환 실행</span></button>
+        <button type="button" class="m-mc-btn mc-drum" id="mMcDrumroll">두구두구 -&gt; 팡파레<span>누르고 떼면 폭발</span></button>
+        <button type="button" class="m-mc-btn mc-sfx" id="mMcAirhorn">에어혼 / 함성<span>즉시 효과음</span></button>
+      </div>
+      <div class="m-mc-quiz-card">
+        <h3>무대 원격 노래맞추기</h3>
+        <div class="m-mc-quiz-folder-row" id="mQuizFolderRow">
+          <select class="m-quiz-folder-sel" id="mQuizFolderSel" aria-label="노래맞추기 출제 폴더"></select>
+          <span class="m-quiz-peek" id="mQuizAnswerPeek">지정 폴더 내에서만 랜덤 출제</span>
+        </div>
+        <div class="m-mc-quiz-row">
+          <button type="button" class="m-btn" data-m-cmd="quiz_toggle">퀴즈 ON/OFF</button>
+          <button type="button" class="m-btn" data-m-cmd="quiz_random">랜덤 출제</button>
+          <button type="button" class="m-btn" data-m-cmd="quiz_reveal">정답 공개</button>
+        </div>
+        <div class="m-mc-quiz-row">
+          <button type="button" class="m-btn" data-m-cmd="quiz_snippet" data-m-sec="1">1초 듣기</button>
+          <button type="button" class="m-btn" data-m-cmd="quiz_snippet" data-m-sec="3">3초 듣기</button>
+          <button type="button" class="m-btn" data-m-cmd="quiz_snippet" data-m-sec="5">5초 듣기</button>
+          <button type="button" class="m-btn" data-m-cmd="quiz_ding">딩동댕</button>
+          <button type="button" class="m-btn" data-m-cmd="quiz_buzz">땡</button>
+        </div>
+      </div>
+      <div class="m-mc-quiz-card m-mc-party-card">
+        <h3>무대 파티 원격 (룰렛 · 점수판 · 폭탄 · 루프)</h3>
+        <div class="m-mc-quiz-row">
+          <button type="button" class="m-btn" data-m-cmd="roulette_spin">조그 룰렛 돌리기</button>
+          <button type="button" class="m-btn" data-m-cmd="roulette_toggle">룰렛 ON/OFF</button>
+          <button type="button" class="m-btn" data-m-cmd="bomb_toggle">시한폭탄</button>
+        </div>
+        <div class="m-mc-quiz-row">
+          <button type="button" class="m-btn" data-m-cmd="score_add" data-m-team="0" data-m-delta="10">A팀 +10</button>
+          <button type="button" class="m-btn" data-m-cmd="score_add" data-m-team="1" data-m-delta="10">B팀 +10</button>
+          <button type="button" class="m-btn" data-m-cmd="score_tv_toggle">점수판 TV</button>
+          <button type="button" class="m-btn" data-m-cmd="captureLiveLoop">루프캡처</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="m-bottom-nav" aria-label="모바일 탐색">
+      <button type="button" class="m-nav-btn active" data-m-tab="mPanelBrowse">PC 폴더</button>
+      <button type="button" class="m-nav-btn" data-m-tab="mPanelYoutube">유튜브</button>
+      <button type="button" class="m-nav-btn" data-m-tab="mPanelMixer">믹서</button>
+      <button type="button" class="m-nav-btn" data-m-tab="mPanelFx">FX/패드</button>
+      <button type="button" class="m-nav-btn" data-m-tab="mPanelMc">MC 원격</button>
+    </nav>
+  </main>
+
+  <!-- ==================== DIALOGS ==================== -->
+  <dialog id="dlgMidi" class="studio-dialog" closedby="any" aria-labelledby="dlgMidiTitle">
+    <div class="dlg-header">
+      <h1 id="dlgMidiTitle">Hercules Universal DJ 컨트롤러 진단 및 고장 노브 보정</h1>
+      <form method="dialog"><button class="dlg-close" aria-label="닫기">닫기</button></form>
+    </div>
+    <div class="dlg-body">
+      <div class="diag-banner">
+        <div>
+          <strong id="dlgMidiStatus">MIDI 연결 확인 중...</strong>
+          <p class="muted-note">가운데 BROWSE 노브로 폴더를 고르고 한 번 누르면 그 폴더가 열립니다. 현재 폴더 이름에서 누르면 첫 항목으로, 곡에서 누르면 왼쪽으로 이동합니다.</p>
+        </div>
+        <button type="button" class="primary-btn" id="btnReconnectMidi">MIDI 재연결</button>
+      </div>
+      <section class="dlg-card">
+        <h2>중앙 선곡 노브 (BROWSE_ENCODER / CC 0x36) 채터링 보정</h2>
+        <div class="telemetry-grid">
+          <div class="tele-box"><span>원시 신호</span><strong id="statRawTicks">0</strong></div>
+          <div class="tele-box warn"><span>차단된 역방향 튐</span><strong id="statBlockedBounces">0</strong></div>
+          <div class="tele-box warn"><span>보정된 점프 스파이크</span><strong id="statClampedSpikes">0</strong></div>
+          <div class="tele-box ok"><span>정상 출력 스텝</span><strong id="statCleanSteps">0</strong></div>
+        </div>
+        <div class="form-grid">
+          <label class="toggle-row"><input type="checkbox" id="chkEncFilter" checked><span>채터링 보정 필터 활성화 (권장)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkSoftTakeover" checked><span>피치 슬라이더 소프트 테이크오버 (SYNC 후 급튀김 방지)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkInvertPitch" checked><span>피치 슬라이더를 위로 올리면 빨라짐 · 해제하면 아래로 내릴 때 빨라짐</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkSwapLoadButtons"><span>콘솔 LOAD A/B 좌우 교환 · 기본은 A → A, B → B</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkDisableBrowse"><span>고장 난 중앙 노브 입력 완전 비활성화</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkInvertBrowse"><span>중앙 노브 회전 방향 반전</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkLedOutput"><span>하드웨어 MIDI LED 출력 전송 (본체 LED가 정상일 때만 켜기 · 고장 시 OFF 권장)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkCueDialSampler" checked><span>패드 위 다이얼(게인/샘플)로 효과음 볼륨 조절 (0~250%)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkLeftSamplerQuickSongs" checked><span>왼쪽(A) SAMPLER 패드 1~8로 퀵송 즉시 재생 (오른쪽 B는 효과음)</span></label>
+          <label class="select-row">
+            <span>하드웨어 콤보 프로필:</span>
+            <select id="selHardwareProfile">
+              <option value="dj" selected>기본 DJ 프로필</option>
+              <option value="mc">행사 MC 프로필 (콘솔 REC=모든 효과 종료 · SHIFT+REC=4박 루프캡처 · SHIFT+PLAY=페이드아웃 · SHIFT+SYNC=프로전환)</option>
+            </select>
+          </label>
+          <label class="range-row"><span>디바운스 간격: <strong id="valDebounce">65</strong> ms</span><input type="range" id="rngDebounce" min="15" max="150" step="5" value="65"></label>
+          <label class="range-row"><span>역방향 잠금 시간: <strong id="valRevLock">220</strong> ms</span><input type="range" id="rngRevLock" min="50" max="400" step="10" value="220"></label>
+          <label class="range-row"><span>방향 전환 확인 틱 수: <strong id="valRevTicks">3</strong> 회</span><input type="range" id="rngRevTicks" min="1" max="5" step="1" value="3"></label>
+          <label class="select-row">
+            <span>대체 노브로 선곡 리매핑:</span>
+            <select id="selRemapBrowse">
+              <option value="none">사용 안 함 (중앙 노브 보정 + Shift+조그휠 사용)</option>
+              <option value="FX_ENC_A">Deck A FX 인코더 (CC 0x50)</option>
+              <option value="CUE_ENC_A">Deck A CUE 인코더 (CC 0x52)</option>
+              <option value="LOOP_ENC_A">Deck A LOOP 인코더 (CC 0x56)</option>
+              <option value="FX_ENC_B">Deck B FX 인코더 (CC 0x58)</option>
+              <option value="CUE_ENC_B">Deck B CUE 인코더 (CC 0x5A)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <section class="dlg-card">
+        <h2>Hercules Universal DJ 물리 버튼 빠른 안내</h2>
+        <ul class="shortcut-list">
+          <li><code>LOAD A/B</code> 재생 중인 덱은 새 곡이 준비되면 처음부터 바로 재생합니다. 멈춘 덱은 곡만 올립니다. 끌어 놓기도 같습니다. 콘솔은 지정한 덱에 올리며 직접 학습한 배정을 우선합니다.</li>
+          <li><code>BROWSE</code> 폴더를 누르면 열기 · 현재 폴더 이름을 누르면 첫 항목 · 곡에서 누르면 왼쪽 · 0.4초 길게 누르면 상위 폴더. 곡은 <code>LOAD A/B</code>로 올리세요.</li>
+          <li><code>LOAD A/B &amp; SHIFT + LOAD A/B</code> : <code>LOAD A/B</code>로 선택한 곡을 덱 A/B에 올립니다. <code>SHIFT + LOAD A/B</code>는 안전잠금을 무시하고 즉시 강제 로드합니다. <code>SHIFT + 조그휠</code>로 폴더/곡을 부드럽게 이동할 수 있습니다.</li>
+          <li><code>PFL A / PFL B (헤드폰 버튼)</code> : 선택한 덱만 본체 헤드폰으로 듣습니다. 두 버튼을 모두 켜면 A와 B를 함께 듣습니다. 4채널에서는 목록 미리듣기도 헤드폰으로 나옵니다.</li>
+          <li><code>SCRATCH</code> 큰 조그판을 누르고 앞뒤로 돌리거나 큰 파형을 드래그하세요. 누른 덱은 멈춥니다. 짧게 긁으면 원래 자리에서, 길게 돌리면 앞뒤로 옮긴 자리에서 이어집니다. 돌리는 동안 덱에 원위치 또는 이동할 초가 표시됩니다. 일시정지 중에는 긁은 위치에 멈춥니다. 끄면 조그로 템포를 조절합니다.</li>
+          <li><code>패드 안내</code> 본체 FX 또는 SAMPLER를 누르면 덱별로 1~8번이 표시됩니다. 밝게 빛나는 칸은 방금 누른 패드, ON은 켜진 효과, 홀드는 누르는 동안만 작동하는 효과입니다. ×는 안내만 닫습니다.</li>
+          <li><code>SAMPLER</code> 1~8은 효과음입니다. SHIFT를 누르면 지정 샘플이 재생되고, 미지정 칸은 기본 샘플이 나옵니다.</li>
+          <li><code>FX</code> 1~6은 핑퐁 에코·홀 리버브·제트 플랜저·더블 컷·저음 컷·고음 컷을 켜고 끕니다. 7번은 누르고 있으면 빨라지는 가속 롤, 8번은 양쪽 덱 FX와 재생 중인 효과음을 한 번에 끕니다. SHIFT + 1~7은 누른 동안만 적용됩니다.</li>
+          <li><code>XY 터치패드</code> 각 덱의 FX 메뉴를 열고 좌우로 필터를 조절하거나 위로 끌어 에코를 더하세요. 손을 놓으면 원래 설정으로 돌아갑니다.</li>
+          <li><code>CUE</code> 1~8을 한 번 누르면 위치를 저장하고 다시 누르면 그 위치로 이동합니다. SHIFT와 함께 누르면 삭제합니다.</li>
+          <li><code>LOOP</code> 1~8은 1/16박부터 8박까지 반복하며 같은 패드로 해제합니다. SHIFT + 1~5는 시작·끝·절반·두 배·해제, 6~8은 8·16·32박입니다.</li>
+          <li><code>MAGIC</code> 켜면 CUE·LOOP 패드가 드럼으로 바뀝니다. FX는 그대로 쓸 수 있습니다. 1~4는 킥·클랩·하이햇·스네어, 5~8은 드럼 필·빌드업·라이저·드롭입니다.</li>
+          <li><code>리믹스</code> 콘솔에서 SHIFT를 누른 채 MAGIC을 누르거나 키보드 R을 누르세요. 화면에서는 MAGIC을 연 다음 리믹스를 선택합니다. CUE·LOOP 패드와 숫자 1~8로 연주합니다.</li>
+          <li><code>1 한마디</code> 재생 중인 덱에서 방금 지나간 두 박을 잡아 짧게 반복합니다. 2 두 번 · 3 연타 · 4 역재생 · 5 높게 · 6 낮게는 같은 구간을 변형합니다. 처음부터 2~6을 누르면 그때의 두 박을 사용합니다. 반주와 보컬이 함께 들어갑니다.</li>
+          <li><code>7 클럽 믹스</code> 네 박 동안 필터·롤·에코·베이스 드롭을 차례로 겁니다. <code>8 전체 취소</code> 양쪽 덱 효과를 끄고 저장한 구간을 비웁니다.</li>
+          <li><code>효과음</code> 상단 버튼을 누르면 숫자 1~8로 기상나팔·붐·드럼·축복·에어혼·박수갈채·함성·서브 드롭을 재생합니다. Q를 켜도 누르는 순간 시작합니다. 1번과 4번은 다시 누르면 멈춥니다. 상단 효과음 게이지와 VOL은 드럼과 샘플 음량만 조절하며 설정은 자동으로 저장됩니다. 패드를 닫아도 9는 스크래치 컷, 0은 서브 드롭입니다.</li>
+          <li><code>FX ▾ &amp; Esc / FX 8</code> : 덱마다 박자와 강도를 조절합니다. 콘솔 FX 노브는 강도, SHIFT와 함께 돌리면 박자가 바뀝니다. <b>모든 효과 종료</b> 버튼 또는 <code>Esc</code> / <code>FX 8</code>을 누르면 재생 중인 음악은 유지한 채 모든 FX·에코·백스핀·슬로모·필터·비트·샘플·MC멘트가 즉시 해제됩니다.</li>
+          <li><code>드럼 모드에서 SHIFT + 숫자</code> 드럼 패드 1~4는 재생 중인 곡을 긁고 5~7은 짧은 반복·에코·역재생, 8은 휘끼휘끼 효과음입니다. 화면 SHIFT는 다시 누르면 풀립니다.</li>
+          <li><code>키보드 숫자 1~8</code> MAGIC을 켜면 상단 숫자와 숫자 키패드로 연주할 수 있습니다. 끄면 1·2는 원래의 곡 불러오기로 돌아갑니다.</li>
+        </ul>
+      </section>
+      <section class="dlg-card">
+        <h2>원클릭 MIDI Learn</h2>
+        <p class="muted-note" id="midiLearnHint">기능 옆 [학습]을 누른 뒤 콘솔에서 원하는 버튼/노브를 조작하면 즉시 저장됩니다.</p>
+        <div class="learn-list" id="midiLearnList"></div>
+      </section>
+      <section class="dlg-card">
+        <div class="card-head-row">
+          <h2>실시간 원시 MIDI 모니터</h2>
+          <button type="button" class="hdr-mini-btn" id="btnResetMidiStats">초기화</button>
+        </div>
+        <pre class="midi-log-box" id="midiLogBox">콘솔을 조작하면 실시간 MIDI 신호가 여기에 표시됩니다...</pre>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="dlgPhone" class="studio-dialog" closedby="any" aria-labelledby="dlgPhoneTitle">
+    <div class="dlg-header">
+      <h1 id="dlgPhoneTitle">아이폰 / 안드로이드 실시간 원격 연동</h1>
+      <form method="dialog"><button class="dlg-close" aria-label="닫기">닫기</button></form>
+    </div>
+    <div class="dlg-body phone-dlg-body">
+      <div class="qr-box" id="qrBox">QR 코드 생성 중...</div>
+      <div class="phone-info">
+        <h2>핸드폰 연결 방법</h2>
+        <ol class="guide-steps">
+          <li>핸드폰이 PC와 같은 와이파이(또는 핫스팟/Tailscale)에 연결되어 있는지 확인하세요.</li>
+          <li>카메라로 왼쪽 QR을 스캔하면 <strong>PC 폴더 탐색 + 유튜브 영상 로드 + 믹서 + XY FX 패드</strong>를 폰에서 바로 쓸 수 있습니다.</li>
+          <li>Safari <code>공유 -&gt; 홈 화면에 추가</code> 또는 Chrome <code>앱 설치</code>로 앱처럼 실행하세요.</li>
+        </ol>
+        <div class="url-list" id="phoneUrlList"></div>
+        <p class="muted-note" id="phoneClientStatus">연결된 기기: PC 호스트 1 / 핸드폰 0</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgSettings" class="studio-dialog" closedby="any" aria-labelledby="dlgSettingsTitle">
+    <div class="dlg-header">
+      <h1 id="dlgSettingsTitle">음악 폴더 · 오디오 · 고해상도 · 성능 설정</h1>
+      <form method="dialog"><button class="dlg-close" aria-label="닫기">닫기</button></form>
+    </div>
+    <div class="dlg-body">
+      <section class="dlg-card">
+        <h2>PC 음악/영상 폴더 즐겨찾기 경로</h2>
+        <div class="folder-add-row">
+          <input type="text" id="inputAddFolder" placeholder="예: D:\Music" aria-label="추가할 음악 폴더 경로">
+          <button type="button" class="hdr-mini-btn" id="btnDlgPickFolder">폴더 찾기</button>
+          <button type="button" class="primary-btn" id="btnAddFolder">경로 추가</button>
+        </div>
+        <ul class="folder-list" id="folderList"></ul>
+      </section>
+      <section class="dlg-card">
+        <h2>자동 다음곡 넘기기 설정 (Auto Next / Auto DJ)</h2>
+        <div class="form-grid">
+          <label class="toggle-row"><input type="checkbox" id="chkAutoNextEnabled"><span>자동 다음곡 넘기기 활성화 (상단 [자동 다음곡] 버튼과 연동)</span></label>
+          <label class="select-row">
+            <span>넘어가는 방식:</span>
+            <select id="selAutoNextMode">
+              <option value="mix">곡 끝나기 전 자동 믹싱 전환 (선택된 MIX 스타일 크로스페이드)</option>
+              <option value="instant">끝나면 바로 · 같은 덱에서 다음 곡 재생</option>
+            </select>
+          </label>
+          <label class="range-row">
+            <span>자동 믹싱 시작 시점 (곡 종료 <strong id="valAutoNextLead">12</strong>초 전 · 짧은 곡은 자동 조절):</span>
+            <input type="range" id="rngAutoNextLead" min="4" max="30" step="1" value="12">
+          </label>
+          <label class="select-row">
+            <span>다음 곡 순서:</span>
+            <select id="selAutoNextOrder">
+              <option value="sequential">목록 순서대로 (순차 재생)</option>
+              <option value="shuffle">랜덤 셔플</option>
+            </select>
+          </label>
+          <label class="toggle-row"><input type="checkbox" id="chkAutoNextLoop" checked><span>목록 끝까지 재생하면 처음 곡부터 계속 반복</span></label>
+        </div>
+      </section>
+      <section class="dlg-card">
+        <h2>마스터 스피커와 헤드폰 미리듣기 (PFL)</h2>
+        <div class="audio-choices">
+          <button type="button" class="hdr-mini-btn" id="btnPcAudio">PC 기본 스피커로 복귀</button>
+          <button type="button" class="hdr-mini-btn" id="btnPcHeadphones">PC 스피커 + 본체 헤드폰</button>
+          <button type="button" class="hdr-mini-btn" id="btnHerculesAudio">본체 후면 + 헤드폰 4CH</button>
+        </div>
+        <p class="audio-route-hint">PC 테스트는 기본 스피커, 본체 4CH는 후면 RCA로 음악이 나옵니다. 본체 헤드폰은 PFL A·B로 선택하세요.</p>
+        <div class="form-grid">
+          <label class="select-row">
+            <span>마스터 메인 출력 (스피커):</span>
+            <select id="selAudioOutput"><option value="default">시스템 기본 출력 장치</option></select>
+          </label>
+          <label class="select-row">
+            <span>모니터 이어폰 출력 방식:</span>
+            <select id="selMonitorMode">
+              <option value="off">사용 안 함 (표준 스테레오 출력)</option>
+              <option value="separate">별도 장치 사용 (메인과 헤드폰을 각각 직접 선택)</option>
+              <option value="pcHercules">PC 기본 스피커 + 허큘리스 헤드폰 3/4 PFL</option>
+              <option value="multichannel">Hercules 본체 4채널 · 후면 1/2 마스터 · 헤드폰 3/4 PFL</option>
+              <option value="split">스플릿 모노 (Y스플리터 케이블용: 좌=스피커 / 우=이어폰)</option>
+            </select>
+          </label>
+          <label class="select-row">
+            <span>모니터 이어폰/헤드폰 장치 (분리 출력용):</span>
+            <select id="selMonitorOutput"><option value="">이어폰/헤드폰 장치를 선택하세요</option></select>
+          </label>
+          <label class="range-row">
+            <span>이어폰 모니터 볼륨: <strong id="valHeadphoneVol">90%</strong></span>
+            <input type="range" id="rngHeadphoneVol" min="0" max="1.5" step="0.05" value="0.9">
+          </label>
+          <label class="range-row">
+            <span>이어폰 CUE / MIX 비율 (<strong id="valCueMix">PFL 100% / 마스터 0%</strong>):</span>
+            <input type="range" id="rngCueMix" min="0" max="1" step="0.05" value="0">
+          </label>
+          <label class="toggle-row"><input type="checkbox" id="chkAutoGain" checked><span>자동 음량 균형 (Auto-Gain: 유튜브와 MP3 볼륨 자동 맞춤)</span></label>
+          <label class="toggle-row" hidden><input type="checkbox" id="chkSplitCue"><span>스플릿 모노 호환</span></label>
+          <button type="button" class="hdr-mini-btn" id="btnRefreshAudioDevices">스피커 / 이어폰 장치 목록 새로고침</button>
+        </div>
+      </section>
+      <section class="dlg-card">
+        <h2>고해상도 UI 배율 &amp; 저사양 성능 모드</h2>
+        <div class="form-grid">
+          <label class="select-row">
+            <span>화면 글자 크기</span>
+            <select id="selUiScale">
+              <option value="0.85">85%</option>
+              <option value="0.9">90% (콤팩트)</option>
+              <option value="0.95">95%</option>
+              <option value="1" selected>100% (표준)</option>
+              <option value="1.05">105%</option>
+              <option value="1.1">110% (크게)</option>
+              <option value="1.15">115%</option>
+              <option value="1.2">120% (고해상도 추천)</option>
+              <option value="1.25">125%</option>
+              <option value="1.3">130%</option>
+            </select>
+          </label>
+          <label class="select-row">
+            <span>화면 프레임 속도:</span>
+            <select id="selRenderFps">
+              <option value="20">초절전 20 FPS (저사양 노트북)</option>
+              <option value="30">균형 30 FPS</option>
+              <option value="60" selected>고성능 60 FPS (기본값 · 타일 캐시 최적화)</option>
+            </select>
+          </label>
+          <label class="toggle-row"><input type="checkbox" id="chkLoadLock"><span>안전 잠금: 재생 중인 덱에 실수 로드 차단 (SHIFT+LOAD 또는 2연타로 교체)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkTrueSlip"><span>True Beat-Slip 모드 (스크래치 후 손을 떼면 지나간 박자 위치로 복귀)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkBigTouchHud" checked><span>콘트롤 터치 줌 HUD (노브/페이더 조작 시 대형 오버레이 &amp; SHIFT 테두리 표시)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="chkEdgeGlow" checked><span>화면 하단 앰비언트 엣지 글로우 (어두운 행사장 콘솔 간접 조명)</span></label>
+        </div>
+      </section>
+      <section class="dlg-card">
+        <h2>키보드 &amp; 콘솔 단축 조작</h2>
+        <ul class="shortcut-list">
+          <li><code>Space</code> 재생 중인 덱 모두 일시정지 · 한 번 더 눌러 이어 재생 &nbsp; <code>V</code> 미리듣기</li>
+          <li><code>1~8 (비트 OFF) / Alt+1~8 / F2~F9</code> 퀵송 1~8 즉시 재생 · <code>Shift</code>를 함께 누르면 반대 덱에 대기 로드 · 슬롯에 곡 드래그 등록 · 우클릭으로 이름/시작점 편집</li>
+          <li><code>R</code> 리믹스 열기 · 콘솔에서는 SHIFT + MAGIC &nbsp; <code>1</code> 한마디 &nbsp; <code>7</code> 클럽 믹스 &nbsp; <code>8</code> 전체 취소</li>
+          <li><code>Z / X</code> A 음량 − / + &nbsp; <code>N / M</code> B 음량 − / + &nbsp; <code>− / +</code> 전체 음량 조절</li>
+          <li><code>BROWSE</code> 폴더에서 누르면 열기 · 현재 폴더 이름에서 누르면 첫 항목 · 곡에서 누르면 왼쪽 · 0.4초 길게 누르면 상위 폴더</li>
+          <li><code>↑ / ↓</code> 선곡 · <code>Enter</code> 노브 누름 · <code>Tab</code> 좌우 전환 · <code>Backspace</code> 상위 폴더</li>
+          <li><code>C</code> 간편 화면과 전체 조작 전환 · <code>B</code> 목록 크게 보기. 작은 창에서는 간편 화면으로 시작합니다.</li>
+          <li><code>Q</code> / <code>P</code> : Deck A / B 재생 | <code>A</code> / <code>L</code> : CUE | <code>S</code> / <code>K</code> : SYNC | <code>좌/우 방향키</code> : 크로스페이더</li>
+        </ul>
+      </section>
+      <section class="dlg-card brand-promo-card">
+        <div class="brand-promo-head">
+          <img src="/icons/app-icon-128.png" width="32" height="32" alt="" class="brand-promo-thumb" decoding="async">
+          <div>
+            <h2>Made by 아이디어팩토리 (IDEA FACTORY)</h2>
+            <p class="brand-promo-sub">프리미엄 기업·브랜드 홈페이지 · 맞춤형 앱/프로그램 제작이 필요하신가요?</p>
+          </div>
+        </div>
+        <div class="brand-promo-actions">
+          <button type="button" class="hdr-mini-btn brand-cta-primary" data-brand-url="https://www.idea-factory.co.kr/">공식 홈페이지 방문</button>
+          <button type="button" class="hdr-mini-btn brand-cta-kakao" data-brand-url="https://pf.kakao.com/_NNRdn">카카오톡 문의</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Native Popover: Advanced Beatmatch & Micro-Loop Controls (auto-hides Electron YouTube view) -->
+  <section id="advDeckPopA" class="deck-adv-menu" popover="auto" data-side="A" aria-label="덱 A 고급 비트매치">
+    <header>
+      <strong>DECK A / 고급 비트매치</strong>
+      <button type="button" class="adv-dismiss" aria-label="닫기">×</button>
+    </header>
+    <div class="adv-sec-lbl">박자 미세 보정 &amp; 그리드</div>
+    <div class="adv-grid-4">
+      <button type="button" class="tiny-btn" data-nudge="A:-1" title="재생 박자를 미세하게 뒤로 밀기">&lt; 밀기</button>
+      <button type="button" class="tiny-btn" data-nudge="A:1" title="재생 박자를 미세하게 앞으로 당김">당김 &gt;</button>
+      <button type="button" class="tiny-btn" data-action="tapBpm" data-deck="A" title="박자에 맞춰 클릭해 BPM 수동 측정">TAP</button>
+      <button type="button" class="tiny-btn" data-action="setDownbeat" data-deck="A" title="현재 위치를 1박자 기준점으로 설정">GRID 1</button>
+    </div>
+    <div class="adv-sec-lbl">마디 점프</div>
+    <div class="adv-grid-4">
+      <button type="button" class="tiny-btn" data-jump="A:-4">-4B</button>
+      <button type="button" class="tiny-btn" data-jump="A:-1">-1B</button>
+      <button type="button" class="tiny-btn" data-jump="A:1">+1B</button>
+      <button type="button" class="tiny-btn" data-jump="A:4">+4B</button>
+    </div>
+    <div class="adv-sec-lbl">초단기 루프</div>
+    <div class="adv-grid-2">
+      <button type="button" class="loop-sz adv-loop-btn" data-loop="A:0.125">1/8박</button>
+      <button type="button" class="loop-sz adv-loop-btn" data-loop="A:0.25">1/4박</button>
+    </div>
+  </section>
+
+  <section id="advDeckPopB" class="deck-adv-menu" popover="auto" data-side="B" aria-label="덱 B 고급 비트매치">
+    <header>
+      <strong>DECK B / 고급 비트매치</strong>
+      <button type="button" class="adv-dismiss" aria-label="닫기">×</button>
+    </header>
+    <div class="adv-sec-lbl">박자 미세 보정 &amp; 그리드</div>
+    <div class="adv-grid-4">
+      <button type="button" class="tiny-btn" data-nudge="B:-1" title="재생 박자를 미세하게 뒤로 밀기">&lt; 밀기</button>
+      <button type="button" class="tiny-btn" data-nudge="B:1" title="재생 박자를 미세하게 앞으로 당김">당김 &gt;</button>
+      <button type="button" class="tiny-btn" data-action="tapBpm" data-deck="B" title="박자에 맞춰 클릭해 BPM 수동 측정">TAP</button>
+      <button type="button" class="tiny-btn" data-action="setDownbeat" data-deck="B" title="현재 위치를 1박자 기준점으로 설정">GRID 1</button>
+    </div>
+    <div class="adv-sec-lbl">마디 점프</div>
+    <div class="adv-grid-4">
+      <button type="button" class="tiny-btn" data-jump="B:-4">-4B</button>
+      <button type="button" class="tiny-btn" data-jump="B:-1">-1B</button>
+      <button type="button" class="tiny-btn" data-jump="B:1">+1B</button>
+      <button type="button" class="tiny-btn" data-jump="B:4">+4B</button>
+    </div>
+    <div class="adv-sec-lbl">초단기 루프</div>
+    <div class="adv-grid-2">
+      <button type="button" class="loop-sz adv-loop-btn" data-loop="B:0.125">1/8박</button>
+      <button type="button" class="loop-sz adv-loop-btn" data-loop="B:0.25">1/4박</button>
+    </div>
+  </section>
+
+  <!-- Native Popover: Quick-Song Slot Mini Editor (Zero Native Prompts) -->
+  <section id="quickSlotMenu" class="deck-adv-menu quick-slot-menu" popover="auto" aria-label="퀵송 슬롯 편집">
+    <header>
+      <strong id="quickSlotMenuTitle">퀵송 1번 편집</strong>
+      <button type="button" class="adv-dismiss" id="btnCloseQuickSlotMenu" aria-label="닫기">×</button>
+    </header>
+    <div class="adv-sec-lbl" id="quickSlotTrackInfo">배정된 곡: 없음 · 시작점 00:00</div>
+    <div class="track-tag-custom-row quick-slot-label-row">
+      <input type="text" id="quickSlotLabelInput" class="dj-search-input" maxlength="28" placeholder="슬롯 이름 (예: 오프닝 입장곡)" aria-label="퀵송 슬롯 이름">
+      <button type="button" class="hdr-mini-btn primary-hdr-btn" id="btnSaveQuickSlotLabel">저장</button>
+    </div>
+    <div class="adv-grid-2 quick-slot-actions">
+      <button type="button" class="tiny-btn" id="btnQuickAssignSelected">현재 선택 곡 배정</button>
+      <button type="button" class="tiny-btn" id="btnQuickCaptureCue">현재 덱 위치를 시작점으로</button>
+      <button type="button" class="tiny-btn" id="btnQuickResetCue">시작점 0:00 초기화</button>
+      <button type="button" class="tiny-btn quick-clear-btn" id="btnQuickClearSlot">슬롯 비우기</button>
+    </div>
+  </section>
+
+  <!-- 2-Tap Row Quick-Assign Popover (1..8) -->
+  <section id="quickAssignRowPop" class="deck-adv-menu quick-assign-pop" popover="auto" aria-label="퀵송 번호 선택">
+    <header>
+      <strong id="quickAssignRowTitle">퀵송 번호 선택</strong>
+      <button type="button" class="adv-dismiss" id="btnCloseQuickAssignPop" aria-label="닫기">×</button>
+    </header>
+    <div class="quick-assign-grid" id="quickAssignGrid"></div>
+  </section>
+
+  <!-- Dialog: Full Anytime Quick-Song & Toast 1..8 Manager -->
+  <dialog id="dlgQuickSongs" class="studio-dialog quick-mgr-dialog" closedby="any" aria-labelledby="dlgQuickSongsTitle">
+    <div class="dlg-header">
+      <h1 id="dlgQuickSongsTitle">퀵송 · 건배사 1~8 자유 설정</h1>
+      <form method="dialog"><button class="dlg-close" aria-label="닫기">닫기</button></form>
+    </div>
+    <div class="dlg-body">
+      <div class="quick-cfg-tabs" role="tablist" aria-label="슬롯 종류 선택">
+        <button type="button" class="quick-cfg-tab active" id="btnQuickCfgTabMain" data-quick-cfg-tab="quick" role="tab" aria-selected="true">메인 퀵송 1~8 (예능·효과음)</button>
+        <button type="button" class="quick-cfg-tab is-toast" id="btnQuickCfgTabToast" data-quick-cfg-tab="toast" role="tab" aria-selected="false">건배사 1~8</button>
+      </div>
+      <div class="quick-mgr-topbar">
+        <label class="toggle-row quick-mgr-toggle">
+          <input type="checkbox" id="chkQuickMgrLeftPads" checked>
+          <span>왼쪽(A) 콘솔 SAMPLER 1~8 -> 퀵송</span>
+        </label>
+        <div class="quick-mgr-target-group" role="group" aria-label="퀵송 재생 덱 선택">
+          <button type="button" class="hdr-mini-btn quick-target-opt active" data-quick-target="A" aria-pressed="true">A덱 고정 (추천)</button>
+          <button type="button" class="hdr-mini-btn quick-target-opt" data-quick-target="B" aria-pressed="false">B덱 고정</button>
+          <button type="button" class="hdr-mini-btn quick-target-opt" data-quick-target="auto" aria-pressed="false">A/B 교대</button>
+        </div>
+      </div>
+      <div class="quick-mgr-list" id="quickMgrList"></div>
+      <div class="quick-mgr-footer">
+        <span class="ev-hint">목록에서 곡을 고른 뒤 [선택곡 넣기]를 누르거나, 곡 줄의 [퀵] 버튼으로 2번 탭해 바로 배정할 수 있습니다.</span>
+        <form method="dialog"><button type="submit" class="primary-btn" id="btnCloseQuickMgrFooter">닫기</button></form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Popover: Selected Track Mood Tags -->
+  <section id="trackTagPopover" class="deck-adv-menu track-tag-popover" popover="auto" aria-label="트랙 분위기 태그 편집">
+    <header>
+      <strong id="trackTagTitle">트랙 태그 편집</strong>
+      <button type="button" class="adv-dismiss" id="btnCloseTrackTagPop" aria-label="닫기">×</button>
+    </header>
+    <div class="adv-sec-lbl">프리셋 분위기 태그 (클릭하여 ON/OFF)</div>
+    <div class="track-tag-grid" id="trackTagPresetGrid">
+      <button type="button" class="tiny-btn" data-edit-tag="입장">#입장</button>
+      <button type="button" class="tiny-btn" data-edit-tag="시상">#시상</button>
+      <button type="button" class="tiny-btn" data-edit-tag="건배">#건배</button>
+      <button type="button" class="tiny-btn" data-edit-tag="신남">#신남</button>
+      <button type="button" class="tiny-btn" data-edit-tag="떼창">#떼창</button>
+      <button type="button" class="tiny-btn" data-edit-tag="감동">#감동</button>
+    </div>
+    <div class="track-tag-custom-row">
+      <input type="text" id="inputCustomTrackTag" class="dj-search-input" maxlength="12" placeholder="직접 입력 (예: 오프닝)" aria-label="직접 태그 입력">
+      <button type="button" class="hdr-mini-btn primary-hdr-btn" id="btnAddCustomTrackTag">추가</button>
+    </div>
+  </section>
+
+  <!-- Dialog: Setlist History (Auto-logged played tracks, Restore to Cuesheet, Export TXT) -->
+  <dialog id="dlgSetlist" class="studio-dialog setlist-dialog" closedby="any" aria-labelledby="dlgSetlistTitle">
+    <div class="dlg-header">
+      <h1 id="dlgSetlistTitle">행사 셋리스트 재생 기록</h1>
+      <form method="dialog"><button class="dlg-close" aria-label="닫기">닫기</button></form>
+    </div>
+    <div class="dlg-body">
+      <div class="setlist-toolbar">
+        <label class="ev-mini-lbl">날짜 세션
+          <select id="selSetlistDate" class="tiny-select" aria-label="셋리스트 날짜 선택"></select>
+        </label>
+        <span class="ev-hint" id="setlistSummaryText">10초 이상 재생된 곡이 날짜별로 자동 기록됩니다.</span>
+        <div class="setlist-toolbar-actions">
+          <button type="button" class="hdr-mini-btn primary-hdr-btn" id="btnSetlistToCuesheet">큐시트로 복원</button>
+          <button type="button" class="hdr-mini-btn" id="btnSetlistExportTxt">텍스트 저장 (.txt)</button>
+          <button type="button" class="hdr-mini-btn" id="btnSetlistDeleteDate">이 날짜 삭제</button>
+        </div>
+      </div>
+      <div class="setlist-table-wrap">
+        <table class="dj-track-table setlist-table">
+          <thead>
+            <tr>
+              <th style="width:68px;">시각</th>
+              <th>곡 제목 / 아티스트</th>
+              <th style="width:58px;">BPM</th>
+              <th style="width:58px;">KEY</th>
+              <th style="width:44px;">덱</th>
+            </tr>
+          </thead>
+          <tbody id="setlistTbody">
+            <tr><td colspan="5" class="empty-msg">아직 기록된 곡이 없습니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Android 1-Tap Big-Finger SFX Pads & Volume Popup -->
+  <dialog id="dlgAndroidSfx" class="studio-dialog android-sfx-dialog" closedby="any" aria-labelledby="dlgAndroidSfxTitle">
+    <div class="dlg-header android-sfx-dlg-head">
+      <div class="android-sfx-head-left">
+        <h1 id="dlgAndroidSfxTitle">효과음 &amp; 볼륨 조절</h1>
+        <span class="android-sfx-vol-badge" id="dlgSfxVolBadge">125%</span>
+      </div>
+      <button type="button" class="dlg-close android-sfx-head-close" id="btnCloseAndroidSfx" aria-label="닫기">닫기</button>
+    </div>
+    <div class="dlg-body android-sfx-dlg-body">
+      <div class="android-sfx-vol-block" role="group" aria-label="효과음 볼륨 조절">
+        <div class="android-sfx-vol-row">
+          <button type="button" class="android-sfx-step-btn" id="btnDlgSfxVolDown" aria-label="효과음 볼륨 15% 감소">-15%</button>
+          <input type="range" class="android-sfx-range" id="rngDlgSfxVol" min="0" max="2.5" step="0.05" value="1.25" aria-label="효과음 볼륨 슬라이더">
+          <button type="button" class="android-sfx-step-btn" id="btnDlgSfxVolUp" aria-label="효과음 볼륨 15% 증가">+15%</button>
+        </div>
+        <div class="android-sfx-preset-row" role="group" aria-label="효과음 볼륨 프리셋">
+          <button type="button" class="android-sfx-preset-btn" data-sfx-vol-preset="0.8">작게 80%</button>
+          <button type="button" class="android-sfx-preset-btn active" data-sfx-vol-preset="1.25">기본 125%</button>
+          <button type="button" class="android-sfx-preset-btn" data-sfx-vol-preset="1.6">크게 160%</button>
+          <button type="button" class="android-sfx-preset-btn" data-sfx-vol-preset="2.2">최대 220%</button>
+        </div>
+      </div>
+      <div class="android-sfx-tabs" role="tablist" aria-label="효과음 뱅크 전환">
+        <button type="button" class="android-sfx-tab active" id="btnDlgSfxTabCore" data-dlg-sfx-tab="core" role="tab" aria-selected="true">기본·행사 (12)</button>
+        <button type="button" class="android-sfx-tab is-extra" id="btnDlgSfxTabExtra" data-dlg-sfx-tab="extra" role="tab" aria-selected="false">예능·특수 (8)</button>
+      </div>
+      <div class="android-sfx-pad-grid" id="dlgAndroidSfxGrid" role="group" aria-label="기본 행사 즉시 효과음 12패드">
+        <button type="button" class="android-sfx-pad pad-airhorn" data-m-sfx-bank="basic" data-m-sfx-idx="0">에어혼 (뿜뿜뿜)</button>
+        <button type="button" class="android-sfx-pad pad-applause" data-m-sfx-bank="basic" data-m-sfx-idx="1">박수갈채</button>
+        <button type="button" class="android-sfx-pad pad-crowd" data-m-sfx-bank="basic" data-m-sfx-idx="2">함성</button>
+        <button type="button" class="android-sfx-pad pad-drumroll" data-m-sfx-bank="ceremony" data-m-sfx-idx="1">두구두구</button>
+        <button type="button" class="android-sfx-pad pad-tada" data-m-sfx-bank="variety" data-m-sfx-idx="7">짜잔!</button>
+        <button type="button" class="android-sfx-pad pad-fanfare" data-m-sfx-bank="ceremony" data-m-sfx-idx="0">팡파레</button>
+        <button type="button" class="android-sfx-pad pad-clink" data-m-sfx-bank="ceremony" data-m-sfx-idx="4">건배 짠</button>
+        <button type="button" class="android-sfx-pad pad-bugle" data-m-sfx-bank="basic" data-m-sfx-idx="5">기상나팔</button>
+        <button type="button" class="android-sfx-pad pad-ding" data-m-sfx-bank="variety" data-m-sfx-idx="0">딩동댕</button>
+        <button type="button" class="android-sfx-pad pad-buzz" data-m-sfx-bank="variety" data-m-sfx-idx="1">땡!</button>
+        <button type="button" class="android-sfx-pad pad-dudung" data-m-sfx-bank="variety" data-m-sfx-idx="3">두둥 충격</button>
+        <button type="button" class="android-sfx-pad pad-whistle" data-m-sfx-bank="variety" data-m-sfx-idx="5">호루라기</button>
+      </div>
+      <div class="android-sfx-pad-grid android-sfx-extra-grid" id="dlgAndroidSfxExtraGrid" role="group" aria-label="예능 특수 효과음 8패드" hidden>
+        <button type="button" class="android-sfx-pad pad-extra-sad" data-m-sfx-bank="variety" data-m-sfx-idx="2">실패음</button>
+        <button type="button" class="android-sfx-pad pad-extra-boing" data-m-sfx-bank="variety" data-m-sfx-idx="4">뿅 코믹</button>
+        <button type="button" class="android-sfx-pad pad-extra-boom" data-m-sfx-bank="basic" data-m-sfx-idx="3">붐</button>
+        <button type="button" class="android-sfx-pad pad-extra-drum" data-m-sfx-bank="basic" data-m-sfx-idx="4">드럼 스팅</button>
+        <button type="button" class="android-sfx-pad pad-extra-choir" data-m-sfx-bank="basic" data-m-sfx-idx="6">축복 화음</button>
+        <button type="button" class="android-sfx-pad pad-extra-drop" data-m-sfx-bank="basic" data-m-sfx-idx="7">서브드롭</button>
+        <button type="button" class="android-sfx-pad pad-extra-cheer" data-m-sfx-bank="ceremony" data-m-sfx-idx="3">대함성</button>
+        <button type="button" class="android-sfx-pad pad-extra-vipboom" data-m-sfx-bank="ceremony" data-m-sfx-idx="6">시상 붐</button>
+      </div>
+      <p class="android-sfx-custom-tip" id="dlgAndroidSfxCustomTip" hidden>원하는 MP3 효과음은 [내 효과음] 탭에 직접 등록해 사용할 수 있습니다.</p>
+      <div class="android-sfx-dlg-foot">
+        <button type="button" class="android-sfx-stop-all" id="btnDlgSfxStopAll">모든 효과 종료 (음악 유지)</button>
+        <button type="button" class="dlg-close android-sfx-foot-close" id="btnCloseAndroidSfxFooter">닫기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Toast / Party Quick-Play Popup (PC Hotkey G/` + 1..8, Android 1-Tap) -->
+  <dialog id="dlgToastSongs" class="studio-dialog toast-songs-dialog" closedby="any" aria-labelledby="dlgToastSongsTitle">
+    <div class="dlg-header toast-dlg-head">
+      <div class="toast-head-left">
+        <h1 id="dlgToastSongsTitle">건배사 · 파티 바로재생</h1>
+        <span class="toast-hotkey-badge">PC 단축키: G / 숫자 1~8</span>
+      </div>
+      <div class="toast-head-actions">
+        <button type="button" class="hdr-mini-btn toast-edit-btn" id="btnToastEditSlots">건배사 편집</button>
+        <button type="button" class="dlg-close toast-head-close" id="btnCloseToastPopup" aria-label="닫기">닫기</button>
+      </div>
+    </div>
+    <div class="dlg-body toast-dlg-body">
+      <section class="toast-section">
+        <div class="toast-sec-head">
+          <strong>건배사 1~8 (단축키 1~8 · 클릭 즉시 재생)</strong>
+          <span class="toast-sec-hint">누르면 즉시 A덱 재생 · 재생 중인 곡을 다시 누르면 정지</span>
+        </div>
+        <div class="toast-quick-grid" id="toastQuickGrid" role="group" aria-label="건배사 1~8"></div>
+      </section>
+      <section class="toast-section toast-list-section">
+        <div class="toast-list-bar">
+          <strong>건배음악 &amp; 즐겨찾기 전체 <span class="toast-count-badge" id="toastAllCount">0</span></strong>
+          <input type="search" class="toast-filter-input" id="toastFilterInput" placeholder="건배사 / 파티 곡 필터..." aria-label="건배사 곡 필터">
+        </div>
+        <div class="toast-all-list" id="toastAllList"></div>
+      </section>
+      <div class="toast-dlg-foot">
+        <div class="toast-foot-sfx" role="group" aria-label="파티 즉시 효과음">
+          <button type="button" class="m-sfx-btn sfx-airhorn" data-m-sfx-bank="basic" data-m-sfx-idx="0">뿜뿜뿜</button>
+          <button type="button" class="m-sfx-btn sfx-applause" data-m-sfx-bank="basic" data-m-sfx-idx="1">박수갈채</button>
+          <button type="button" class="m-sfx-btn sfx-clink" data-m-sfx-bank="ceremony" data-m-sfx-idx="4">건배 짠</button>
+          <button type="button" class="m-sfx-btn sfx-stop" id="btnToastStopFx">모든 효과 종료</button>
+        </div>
+        <button type="button" class="dlg-close toast-foot-close" id="btnCloseToastFooter">닫기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Mobile Big-Finger Effector (FX) & EQ + Auto Pull-Down Popup -->
+  <dialog id="dlgMobileFxEq" class="studio-dialog mobile-fxeq-dialog" closedby="any" aria-labelledby="dlgMobileFxEqTitle">
+    <div class="dlg-header fxeq-dlg-head">
+      <div class="fxeq-head-left">
+        <h1 id="dlgMobileFxEqTitle">이펙터(FX) &amp; EQ 조절</h1>
+        <div class="fxeq-deck-pills" role="group" aria-label="적용 덱 선택">
+          <button type="button" class="fxeq-deck-pill active" data-fxeq-deck="A">DECK A</button>
+          <button type="button" class="fxeq-deck-pill" data-fxeq-deck="B">DECK B</button>
+          <button type="button" class="fxeq-deck-pill" data-fxeq-deck="AB">A+B 동시</button>
+        </div>
+      </div>
+      <button type="button" class="dlg-close fxeq-head-close" id="btnCloseMobileFxEq" aria-label="닫기">닫기</button>
+    </div>
+    <div class="dlg-body fxeq-dlg-body">
+      <section class="fxeq-section">
+        <div class="fxeq-sec-head">
+          <strong>이펙터 (FX) 조절</strong>
+          <span class="fxeq-sec-sub" id="dlgFxEqTargetStatus">DECK A 적용</span>
+        </div>
+        <div class="fxeq-fx-grid" role="group" aria-label="이펙터 8버튼">
+          <button type="button" class="fxeq-fx-btn" data-dlg-fx-toggle="echo">에코</button>
+          <button type="button" class="fxeq-fx-btn" data-dlg-fx-toggle="reverb">리버브</button>
+          <button type="button" class="fxeq-fx-btn" data-dlg-fx-toggle="flanger">플랜저</button>
+          <button type="button" class="fxeq-fx-btn" data-dlg-fx-toggle="gate">게이트</button>
+          <button type="button" class="fxeq-fx-btn fxeq-macro" id="btnDlgFxBuildUp">빌드업</button>
+          <button type="button" class="fxeq-fx-btn fxeq-macro" id="btnDlgFxRoll">롤(홀드)</button>
+          <button type="button" class="fxeq-fx-btn fxeq-macro" id="btnDlgFxBrake">브레이크(홀드)</button>
+          <button type="button" class="fxeq-fx-btn fxeq-macro" id="btnDlgFxEchoFreeze">에코종료</button>
+        </div>
+        <div class="fxeq-wet-row">
+          <span class="fxeq-lbl">FX 강도</span>
+          <input type="range" class="fxeq-range" id="rngDlgFxWet" min="0" max="1" step="0.02" value="0.48" aria-label="FX 강도 WET">
+          <span class="fxeq-val" id="valDlgFxWet">48%</span>
+          <div class="fxeq-wet-presets" role="group" aria-label="FX 강도 프리셋">
+            <button type="button" class="fxeq-preset-btn" data-dlg-wet-preset="0.3">30%</button>
+            <button type="button" class="fxeq-preset-btn" data-dlg-wet-preset="0.6">60%</button>
+            <button type="button" class="fxeq-preset-btn" data-dlg-wet-preset="0.85">85%</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="fxeq-section">
+        <div class="fxeq-sec-head">
+          <strong>EQ (HIGH · MID · LOW · FLT) &amp; 자동 내림</strong>
+          <div class="fxeq-speed-pills" role="group" aria-label="자동 내림 속도">
+            <button type="button" class="fxeq-speed-btn" data-eq-sweep-sec="2">2초</button>
+            <button type="button" class="fxeq-speed-btn active" data-eq-sweep-sec="4">4초</button>
+            <button type="button" class="fxeq-speed-btn" data-eq-sweep-sec="8">8초</button>
+          </div>
+        </div>
+        <div class="fxeq-eq-sliders">
+          <div class="fxeq-eq-row">
+            <span class="fxeq-lbl">HIGH</span>
+            <input type="range" class="fxeq-range" id="rngDlgEqHigh" min="-1" max="1" step="0.02" value="0" aria-label="HIGH EQ">
+            <span class="fxeq-val" id="valDlgEqHigh">0dB</span>
+            <button type="button" class="fxeq-kill-btn" data-dlg-eq-kill="high" aria-pressed="false">K</button>
+          </div>
+          <div class="fxeq-eq-row">
+            <span class="fxeq-lbl">MID</span>
+            <input type="range" class="fxeq-range" id="rngDlgEqMid" min="-1" max="1" step="0.02" value="0" aria-label="MID EQ">
+            <span class="fxeq-val" id="valDlgEqMid">0dB</span>
+            <button type="button" class="fxeq-kill-btn" data-dlg-eq-kill="mid" aria-pressed="false">K</button>
+          </div>
+          <div class="fxeq-eq-row">
+            <span class="fxeq-lbl">LOW</span>
+            <input type="range" class="fxeq-range" id="rngDlgEqLow" min="-1" max="1" step="0.02" value="0" aria-label="LOW EQ">
+            <span class="fxeq-val" id="valDlgEqLow">0dB</span>
+            <button type="button" class="fxeq-kill-btn" data-dlg-eq-kill="low" aria-pressed="false">K</button>
+          </div>
+          <div class="fxeq-eq-row">
+            <span class="fxeq-lbl">FLT</span>
+            <input type="range" class="fxeq-range" id="rngDlgEqFilter" min="-1" max="1" step="0.02" value="0" aria-label="FILTER">
+            <span class="fxeq-val" id="valDlgEqFilter">0%</span>
+            <button type="button" class="fxeq-kill-btn fxeq-zero-btn" id="btnDlgFltReset">0</button>
+          </div>
+        </div>
+        <div class="fxeq-sweep-actions" role="group" aria-label="EQ 자동 내림 및 복구">
+          <button type="button" class="fxeq-sweep-btn is-down" data-eq-sweep="allDown">전체 EQ 자동내림</button>
+          <button type="button" class="fxeq-sweep-btn is-low" data-eq-sweep="lowDown">로우 자동내림</button>
+          <button type="button" class="fxeq-sweep-btn is-restore" data-eq-sweep="restore">부드럽게 원위치</button>
+          <button type="button" class="fxeq-sweep-btn" id="btnDlgEqResetNow">EQ 즉시 0</button>
+          <button type="button" class="fxeq-sweep-btn" id="btnDlgBassSwap">저음 교체</button>
+        </div>
+      </section>
+
+      <div class="fxeq-dlg-foot">
+        <button type="button" class="android-sfx-stop-all" id="btnDlgFxEqStopAll">모든 효과 종료 (음악 유지)</button>
+        <button type="button" class="dlg-close fxeq-foot-close" id="btnCloseMobileFxEqFooter">닫기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: IdeaFactory Mixing Studio Brand & Info -->
+  <dialog id="dlgBrandAbout" class="studio-dialog brand-about-dialog" closedby="any" aria-labelledby="dlgBrandAboutTitle">
+    <div class="dlg-header brand-about-head">
+      <h1 id="dlgBrandAboutTitle">아이디어팩토리 믹싱 스튜디오</h1>
+      <button type="button" class="dlg-close" id="btnCloseBrandAbout" aria-label="닫기">닫기</button>
+    </div>
+    <div class="dlg-body brand-about-body">
+      <div class="brand-about-hero">
+        <img src="/icons/icon-192.png" width="64" height="64" alt="아이디어팩토리 믹싱 스튜디오" class="brand-about-icon" decoding="async">
+        <div class="brand-about-title-wrap">
+          <div class="brand-about-name-row">
+            <strong>아이디어팩토리 믹싱 스튜디오</strong>
+            <span class="brand-edition-badge">FREE EDITION v1.0.0</span>
+          </div>
+          <p class="brand-about-intro">행사 MC · 레크리에이션 진행자 · DJ를 위해 아이디어팩토리(IDEA FACTORY)가 무료로 배포하는 PC·안드로이드 올인원 믹싱 스튜디오입니다.</p>
+        </div>
+      </div>
+      <div class="brand-about-promo-box">
+        <h2>홈페이지 제작 · 반응형 브랜드 웹 · 맞춤형 앱/프로그램 개발</h2>
+        <p>기업·브랜드 홈페이지 제작, 아임웹 이전, Cloudflare 무료 SSL, 행사/업무용 전용 앱 맞춤 개발을 지원합니다.</p>
+        <div class="brand-about-ctas">
+          <button type="button" class="brand-cta-btn brand-cta-primary" data-brand-url="https://www.idea-factory.co.kr/">공식 홈페이지 (idea-factory.co.kr)</button>
+          <button type="button" class="brand-cta-btn brand-cta-kakao" data-brand-url="https://pf.kakao.com/_NNRdn">카카오톡 무료 상담</button>
+        </div>
+      </div>
+      <footer class="brand-about-legal">
+        아이디어팩토리 (IDEA FACTORY) · 대표 장지형 · 사업자등록번호 461-14-02608 · 인천 연수구 · ideafactory86@naver.com
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "name": "ideafactory-mixing-studio",
+  "version": "1.0.0",
+  "description": "아이디어팩토리 믹싱 스튜디오 — PC·안드로이드 통합 DJ·행사 믹싱 워크스테이션",
+  "author": "IdeaFactory (https://www.idea-factory.co.kr/)",
+  "homepage": "https://www.idea-factory.co.kr/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ideafactory86/ideafactory-mixing-studio.git"
+  },
+  "license": "MIT",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js",
+    "build:win": "electron-builder --win dir"
+  },
+  "build": {
+    "appId": "com.ideafactory.mixingstudio",
+    "productName": "IdeaFactory Mixing Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron-main.js",
+      "electron-preload.js",
+      "server.js",
+      "lib/**/*",
+      "public/**/*",
+      "build/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "build/icon.ico"
+    }
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^41.2.1"
+  }
+}
